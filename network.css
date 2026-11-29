@@ -265,10 +265,11 @@
         flex: 1;
       }
 
-      table {
+      .table-scroll table {
         border-collapse: collapse;
         width: 100%;
         table-layout: fixed;
+        border-bottom: 1px solid #ffd2ad;
       }
 
       thead {
