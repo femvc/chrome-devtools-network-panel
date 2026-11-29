@@ -19,29 +19,31 @@
         <label class="auto-flush"><input id="autoFlush" type="checkbox" /> Auto Flush</label>
         <span class="project-status" id="projectStatus" role="status" aria-live="polite"></span>
       </form>
-      <div class="toolbar">
-        <label class="filter-wrap" title="Filter requests">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7">
-            <path d="M2 3h12L9.2 8.4v4L6.8 14V8.4L2 3Z" />
-          </svg>
-          <input id="filterInput" type="text" placeholder="Filter" autocomplete="off" />
-        </label>
-        <label class="invert"><input type="checkbox" id="invert" /> Invert</label>
-      </div>
-      <div class="filters" id="filters">
-        <button class="chip active" data-type="All">All</button>
-        <div class="filter-divider"></div>
-        <button class="chip" data-type="Fetch/XHR">Fetch/XHR</button>
-        <button class="chip" data-type="Doc">Doc</button>
-        <button class="chip" data-type="CSS">CSS</button>
-        <button class="chip" data-type="JS">JS</button>
-        <button class="chip" data-type="Font">Font</button>
-        <button class="chip" data-type="Img">Img</button>
-        <button class="chip" data-type="Media">Media</button>
-        <button class="chip" data-type="Manifest">Manifest</button>
-        <button class="chip" data-type="Socket">Socket</button>
-        <button class="chip" data-type="Wasm">Wasm</button>
-        <button class="chip" data-type="Other">Other</button>
+      <div class="filter-toolbar-row">
+        <div class="filters" id="filters">
+          <button class="chip active" data-type="All">All</button>
+          <div class="filter-divider"></div>
+          <button class="chip" data-type="Fetch/XHR">Fetch/XHR</button>
+          <button class="chip" data-type="Doc">Doc</button>
+          <button class="chip" data-type="CSS">CSS</button>
+          <button class="chip" data-type="JS">JS</button>
+          <button class="chip" data-type="Font">Font</button>
+          <button class="chip" data-type="Img">Img</button>
+          <button class="chip" data-type="Media">Media</button>
+          <button class="chip" data-type="Manifest">Manifest</button>
+          <button class="chip" data-type="Socket">Socket</button>
+          <button class="chip" data-type="Wasm">Wasm</button>
+          <button class="chip" data-type="Other">Other</button>
+        </div>
+        <div class="toolbar">
+          <label class="filter-wrap" title="Filter requests">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M2 3h12L9.2 8.4v4L6.8 14V8.4L2 3Z" />
+            </svg>
+            <input id="filterInput" type="text" placeholder="Filter" autocomplete="off" />
+          </label>
+          <label class="invert"><input type="checkbox" id="invert" /> Invert</label>
+        </div>
       </div>
       <div class="workspace">
         <section class="request-pane" id="requestPane">

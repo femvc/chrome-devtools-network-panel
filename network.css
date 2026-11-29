@@ -30,7 +30,7 @@
         font-family: system-ui, sans-serif;
         font-size: 12px;
       }
-      button { 
+      button {
         appearance: none;
         border: 0;
         background: transparent;
@@ -102,15 +102,25 @@
         color: var(--red);
       }
 
+      .filter-toolbar-row {
+        height: 29.5px;
+        flex: none;
+        display: flex;
+        align-items: stretch;
+        min-width: 0;
+        background: #fffaf7;
+        border-bottom: 1px solid var(--line);
+      }
+
       .toolbar {
         height: 29.5px;
         flex: none;
+        width: 260px;
         display: flex;
         align-items: center;
         gap: 10px;
         padding: 3px 7px;
         background: #fffaf7;
-        border-bottom: 1px solid var(--line);
       }
 
       .filter-wrap {
@@ -156,13 +166,21 @@
 
       .filters {
         height: 29px;
-        flex: none;
+        flex: 0 1 auto;
+        width: max-content;
+        min-width: 0;
+        max-width: calc(100% - 260px);
         display: flex;
         align-items: center;
         gap: 4px;
         padding: 2px 5px;
-        border-bottom: 1px solid var(--line);
+        overflow-x: auto;
+        scrollbar-width: none;
         background: #fffbff;
+      }
+
+      .filters::-webkit-scrollbar {
+        display: none;
       }
 
       .chip {
@@ -581,6 +599,14 @@
 
         .workspace {
           flex-direction: column;
+        }
+
+        .toolbar {
+          width: 180px;
+        }
+
+        .filters {
+          max-width: calc(100% - 180px);
         }
 
         .request-pane {
