@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Network Inspector</title>
     <link rel="stylesheet" href="network.css" />
+    <link rel="stylesheet" href="icon.css" />
+    <link rel="stylesheet" href="application_tokens.css" />
+    <link rel="stylesheet" href="./design_system_tokens.css" />
+    <link rel="stylesheet" href="./ui/kit/icons/icon.css" />
   </head>
 
   <body>
@@ -275,12 +279,20 @@
           })
         document.getElementById('requestRows').innerHTML = rows
           .map(
-            ({ r, i }) => `
- <tr data-index="${i}" class="${i === selected ? 'selected' : ''}">
-  <td><div class="name-cell">${icon(r.error)}<span class="${r.error ? 'status-error' : ''}">${r.name}</span></div></td>
-  <td title="${r.path}">${r.path}</td><td class="${r.error ? 'status-error' : r.status === '200' ? 'status-ok' : 'status-neutral'}">${r.status}</td>
-  <td>${r.type}</td><td class="right">${r.size}</td><td class="right">${r.time}</td>
- </tr>`,
+            ({ r, i }) => {
+              let namecell = ''
+              if (r.error) {
+                namecell = `<span class="status-error">${icon(r.error)}${r.name}</span>`
+              } else {
+                namecell = `<i class="app-icon" name="file-document"><span></span></i><span>${r.name}</span>`
+              }
+              return `
+                <tr data-index="${i}" class="${i === selected ? 'selected' : ''}">
+                  <td><div class="name-cell">${namecell}</div></td>
+                  <td title="${r.path}">${r.path}</td><td class="${r.error ? 'status-error' : r.status === '200' ? 'status-ok' : 'status-neutral'}">${r.status}</td>
+                  <td>${r.type}</td><td class="right">${r.size}</td><td class="right">${r.time}</td>
+                </tr>`
+            },
           )
           .join('')
         document.getElementById('emptyState').classList.toggle('hidden', rows.length > 0)

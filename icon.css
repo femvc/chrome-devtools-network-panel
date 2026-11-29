@@ -1,0 +1,469 @@
+:root {
+  --image-file-accelerometer-bottom: url(./Images/accelerometer-bottom.png);
+  --image-file-accelerometer-left: url(./Images/accelerometer-left.png);
+  --image-file-accelerometer-right: url(./Images/accelerometer-right.png);
+  --image-file-accelerometer-top: url(./Images/accelerometer-top.png);
+  --image-file-chromeLeft: url(./Images/chromeLeft.avif);
+  --image-file-chromeMiddle: url(./Images/chromeMiddle.avif);
+  --image-file-chromeRight: url(./Images/chromeRight.avif);
+  --image-file-cssoverview_icons_2x: url(./Images/cssoverview_icons_2x.avif);
+  --image-file-touchCursor_2x: url(./Images/touchCursor_2x.png);
+  --image-file-geminiInDevTools: url(./Images/geminiInDevTools.png);
+  --image-file-geminiInDevTools_2x: url(./Images/geminiInDevTools_2x.png);
+  --image-file-touchCursor: url(./Images/touchCursor.png);
+  --image-file-gdp-logo-light: url(./Images/gdp-logo-light.png);
+  --image-file-gdp-logo-dark: url(./Images/gdp-logo-dark.png);
+  --image-file-3d-center: url(./Images/3d-center.svg);
+  --image-file-3d-pan: url(./Images/3d-pan.svg);
+  --image-file-3d-rotate: url(./Images/3d-rotate.svg);
+  --image-file-accelerometer-back: url(./Images/accelerometer-back.svg);
+  --image-file-accelerometer-front: url(./Images/accelerometer-front.svg);
+  --image-file-account-tree: url(./Images/account-tree.svg);
+  --image-file-add-photo: url(./Images/add-photo.svg);
+  --image-file-ads: url(./Images/ads.svg);
+  --image-file-ai-explorer-badge: url(./Images/ai-explorer-badge.svg);
+  --image-file-align-content-center: url(./Images/align-content-center.svg);
+  --image-file-align-content-end: url(./Images/align-content-end.svg);
+  --image-file-align-content-space-around: url(./Images/align-content-space-around.svg);
+  --image-file-align-content-space-between: url(./Images/align-content-space-between.svg);
+  --image-file-align-content-space-evenly: url(./Images/align-content-space-evenly.svg);
+  --image-file-align-content-start: url(./Images/align-content-start.svg);
+  --image-file-align-content-stretch: url(./Images/align-content-stretch.svg);
+  --image-file-align-items-baseline: url(./Images/align-items-baseline.svg);
+  --image-file-align-items-center: url(./Images/align-items-center.svg);
+  --image-file-align-items-end: url(./Images/align-items-end.svg);
+  --image-file-align-items-start: url(./Images/align-items-start.svg);
+  --image-file-align-items-stretch: url(./Images/align-items-stretch.svg);
+  --image-file-align-self-center: url(./Images/align-self-center.svg);
+  --image-file-align-self-end: url(./Images/align-self-end.svg);
+  --image-file-align-self-start: url(./Images/align-self-start.svg);
+  --image-file-align-self-stretch: url(./Images/align-self-stretch.svg);
+  --image-file-animation: url(./Images/animation.svg);
+  --image-file-arrow-back: url(./Images/arrow-back.svg);
+  --image-file-arrow-collapse: url(./Images/arrow-collapse.svg);
+  --image-file-arrow-down: url(./Images/arrow-down.svg);
+  --image-file-arrow-drop-down-dark: url(./Images/arrow-drop-down-dark.svg);
+  --image-file-arrow-drop-down-light: url(./Images/arrow-drop-down-light.svg);
+  --image-file-arrow-drop-down: url(./Images/arrow-drop-down.svg);
+  --image-file-arrow-forward: url(./Images/arrow-forward.svg);
+  --image-file-arrow-right-circle: url(./Images/arrow-right-circle.svg);
+  --image-file-arrow-up-down-circle: url(./Images/arrow-up-down-circle.svg);
+  --image-file-arrow-up-down: url(./Images/arrow-up-down.svg);
+  --image-file-arrow-up: url(./Images/arrow-up.svg);
+  --image-file-attach-file: url(./Images/attach-file.svg);
+  --image-file-baseline-high-availability: url(./Images/baseline-high-availability.svg);
+  --image-file-baseline-limited-availability: url(./Images/baseline-limited-availability.svg);
+  --image-file-baseline-low-availability: url(./Images/baseline-low-availability.svg);
+  --image-file-bell: url(./Images/bell.svg);
+  --image-file-bezier-curve-filled: url(./Images/bezier-curve-filled.svg);
+  --image-file-bin: url(./Images/bin.svg);
+  --image-file-bottom-panel-close: url(./Images/bottom-panel-close.svg);
+  --image-file-bottom-panel-open: url(./Images/bottom-panel-open.svg);
+  --image-file-brackets: url(./Images/brackets.svg);
+  --image-file-breakpoint-circle: url(./Images/breakpoint-circle.svg);
+  --image-file-breakpoint-crossed-filled: url(./Images/breakpoint-crossed-filled.svg);
+  --image-file-breakpoint-crossed: url(./Images/breakpoint-crossed.svg);
+  --image-file-brush-2: url(./Images/brush-2.svg);
+  --image-file-brush-filled: url(./Images/brush-filled.svg);
+  --image-file-brush: url(./Images/brush.svg);
+  --image-file-bucket: url(./Images/bucket.svg);
+  --image-file-bug: url(./Images/bug.svg);
+  --image-file-button-magic: url(./Images/button-magic.svg);
+  --image-file-calendar-today: url(./Images/calendar-today.svg);
+  --image-file-center-focus-weak: url(./Images/center-focus-weak.svg);
+  --image-file-check-circle: url(./Images/check-circle.svg);
+  --image-file-check-double: url(./Images/check-double.svg);
+  --image-file-checker: url(./Images/checker.svg);
+  --image-file-checkmark: url(./Images/checkmark.svg);
+  --image-file-chevron-double-right: url(./Images/chevron-double-right.svg);
+  --image-file-chevron-down: url(./Images/chevron-down.svg);
+  --image-file-chevron-left-dot: url(./Images/chevron-left-dot.svg);
+  --image-file-chevron-left: url(./Images/chevron-left.svg);
+  --image-file-chevron-right: url(./Images/chevron-right.svg);
+  --image-file-chevron-up: url(./Images/chevron-up.svg);
+  --image-file-class: url(./Images/class.svg);
+  --image-file-clear-list: url(./Images/clear-list.svg);
+  --image-file-clear: url(./Images/clear.svg);
+  --image-file-cloud: url(./Images/cloud.svg);
+  --image-file-code-circle: url(./Images/code-circle.svg);
+  --image-file-code-whisperer-badge: url(./Images/code-whisperer-badge.svg);
+  --image-file-code: url(./Images/code.svg);
+  --image-file-colon: url(./Images/colon.svg);
+  --image-file-color-picker-filled: url(./Images/color-picker-filled.svg);
+  --image-file-color-picker: url(./Images/color-picker.svg);
+  --image-file-comment-mode-cursor: url(./Images/comment-mode-cursor.svg);
+  --image-file-comment-mode: url(./Images/comment-mode.svg);
+  --image-file-compress: url(./Images/compress.svg);
+  --image-file-console-conditional-breakpoint: url(./Images/console-conditional-breakpoint.svg);
+  --image-file-console-logpoint: url(./Images/console-logpoint.svg);
+  --image-file-container: url(./Images/container.svg);
+  --image-file-cookie: url(./Images/cookie.svg);
+  --image-file-cookie_off: url(./Images/cookie_off.svg);
+  --image-file-copy: url(./Images/copy.svg);
+  --image-file-corporate-fare: url(./Images/corporate-fare.svg);
+  --image-file-credit-card: url(./Images/credit-card.svg);
+  --image-file-cross-circle-filled: url(./Images/cross-circle-filled.svg);
+  --image-file-cross-circle: url(./Images/cross-circle.svg);
+  --image-file-cross: url(./Images/cross.svg);
+  --image-file-database-off: url(./Images/database-off.svg);
+  --image-file-database: url(./Images/database.svg);
+  --image-file-deployed: url(./Images/deployed.svg);
+  --image-file-device-fold: url(./Images/device-fold.svg);
+  --image-file-devices: url(./Images/devices.svg);
+  --image-file-devtools-thumbnail: url(./Images/devtools-thumbnail.svg);
+  --image-file-devtools-tips: url(./Images/devtools-tips.svg);
+  --image-file-devtools-user-badge: url(./Images/devtools-user-badge.svg);
+  --image-file-devtools: url(./Images/devtools.svg);
+  --image-file-difference: url(./Images/difference.svg);
+  --image-file-dock-bottom: url(./Images/dock-bottom.svg);
+  --image-file-dock-left: url(./Images/dock-left.svg);
+  --image-file-dock-right: url(./Images/dock-right.svg);
+  --image-file-dock-window: url(./Images/dock-window.svg);
+  --image-file-document: url(./Images/document.svg);
+  --image-file-dog-paw: url(./Images/dog-paw.svg);
+  --image-file-dom-detective-badge: url(./Images/dom-detective-badge.svg);
+  --image-file-domain: url(./Images/domain.svg);
+  --image-file-dots-horizontal: url(./Images/dots-horizontal.svg);
+  --image-file-dots-vertical: url(./Images/dots-vertical.svg);
+  --image-file-download: url(./Images/download.svg);
+  --image-file-edit: url(./Images/edit.svg);
+  --image-file-empty: url(./Images/empty.svg);
+  --image-file-errorWave: url(./Images/errorWave.svg);
+  --image-file-exclamation: url(./Images/exclamation.svg);
+  --image-file-expand: url(./Images/expand.svg);
+  --image-file-experiment-check: url(./Images/experiment-check.svg);
+  --image-file-experiment: url(./Images/experiment.svg);
+  --image-file-extension: url(./Images/extension.svg);
+  --image-file-eye: url(./Images/eye.svg);
+  --image-file-file-document: url(./Images/file-document.svg);
+  --image-file-file-fetch-xhr: url(./Images/file-fetch-xhr.svg);
+  --image-file-file-font: url(./Images/file-font.svg);
+  --image-file-file-generic: url(./Images/file-generic.svg);
+  --image-file-file-image: url(./Images/file-image.svg);
+  --image-file-file-json: url(./Images/file-json.svg);
+  --image-file-file-manifest: url(./Images/file-manifest.svg);
+  --image-file-file-media: url(./Images/file-media.svg);
+  --image-file-file-script: url(./Images/file-script.svg);
+  --image-file-file-snippet: url(./Images/file-snippet.svg);
+  --image-file-file-stylesheet: url(./Images/file-stylesheet.svg);
+  --image-file-file-wasm: url(./Images/file-wasm.svg);
+  --image-file-file-websocket: url(./Images/file-websocket.svg);
+  --image-file-filter-clear: url(./Images/filter-clear.svg);
+  --image-file-filter-filled: url(./Images/filter-filled.svg);
+  --image-file-filter: url(./Images/filter.svg);
+  --image-file-flex-direction: url(./Images/flex-direction.svg);
+  --image-file-flex-no-wrap: url(./Images/flex-no-wrap.svg);
+  --image-file-flex-wrap: url(./Images/flex-wrap.svg);
+  --image-file-flow: url(./Images/flow.svg);
+  --image-file-flowsheet: url(./Images/flowsheet.svg);
+  --image-file-fold-more: url(./Images/fold-more.svg);
+  --image-file-folder-asterisk: url(./Images/folder-asterisk.svg);
+  --image-file-folder-off: url(./Images/folder-off.svg);
+  --image-file-folder: url(./Images/folder.svg);
+  --image-file-frame-crossed: url(./Images/frame-crossed.svg);
+  --image-file-frame-icon: url(./Images/frame-icon.svg);
+  --image-file-frame: url(./Images/frame.svg);
+  --image-file-gear-filled: url(./Images/gear-filled.svg);
+  --image-file-gear: url(./Images/gear.svg);
+  --image-file-gears: url(./Images/gears.svg);
+  --image-file-global: url(./Images/global.svg);
+  --image-file-google: url(./Images/google.svg);
+  --image-file-goto-filled: url(./Images/goto-filled.svg);
+  --image-file-grid-direction: url(./Images/grid-direction.svg);
+  --image-file-grid-on: url(./Images/grid-on.svg);
+  --image-file-group: url(./Images/group.svg);
+  --image-file-heap-snapshot: url(./Images/heap-snapshot.svg);
+  --image-file-heap-snapshots: url(./Images/heap-snapshots.svg);
+  --image-file-help: url(./Images/help.svg);
+  --image-file-history: url(./Images/history.svg);
+  --image-file-home: url(./Images/home.svg);
+  --image-file-hover: url(./Images/hover.svg);
+  --image-file-iframe-crossed: url(./Images/iframe-crossed.svg);
+  --image-file-iframe: url(./Images/iframe.svg);
+  --image-file-import: url(./Images/import.svg);
+  --image-file-indeterminate-question-box: url(./Images/indeterminate-question-box.svg);
+  --image-file-info-filled: url(./Images/info-filled.svg);
+  --image-file-info: url(./Images/info.svg);
+  --image-file-issue-cross-filled: url(./Images/issue-cross-filled.svg);
+  --image-file-issue-exclamation-filled: url(./Images/issue-exclamation-filled.svg);
+  --image-file-issue-questionmark-filled: url(./Images/issue-questionmark-filled.svg);
+  --image-file-issue-text-filled: url(./Images/issue-text-filled.svg);
+  --image-file-justify-content-center: url(./Images/justify-content-center.svg);
+  --image-file-justify-content-end: url(./Images/justify-content-end.svg);
+  --image-file-justify-content-space-around: url(./Images/justify-content-space-around.svg);
+  --image-file-justify-content-space-between: url(./Images/justify-content-space-between.svg);
+  --image-file-justify-content-space-evenly: url(./Images/justify-content-space-evenly.svg);
+  --image-file-justify-content-start: url(./Images/justify-content-start.svg);
+  --image-file-justify-content-stretch: url(./Images/justify-content-stretch.svg);
+  --image-file-justify-items-center: url(./Images/justify-items-center.svg);
+  --image-file-justify-items-end: url(./Images/justify-items-end.svg);
+  --image-file-justify-items-start: url(./Images/justify-items-start.svg);
+  --image-file-justify-items-stretch: url(./Images/justify-items-stretch.svg);
+  --image-file-keyboard-arrow-right: url(./Images/keyboard-arrow-right.svg);
+  --image-file-keyboard-full: url(./Images/keyboard-full.svg);
+  --image-file-keyboard-pen: url(./Images/keyboard-pen.svg);
+  --image-file-keyboard: url(./Images/keyboard.svg);
+  --image-file-label-auto: url(./Images/label-auto.svg);
+  --image-file-label: url(./Images/label.svg);
+  --image-file-large-arrow-right-filled: url(./Images/large-arrow-right-filled.svg);
+  --image-file-layers-filled: url(./Images/layers-filled.svg);
+  --image-file-layers: url(./Images/layers.svg);
+  --image-file-left-panel-close: url(./Images/left-panel-close.svg);
+  --image-file-left-panel-open: url(./Images/left-panel-open.svg);
+  --image-file-lightbulb-spark: url(./Images/lightbulb-spark.svg);
+  --image-file-lightbulb: url(./Images/lightbulb.svg);
+  --image-file-lighthouse_logo: url(./Images/lighthouse_logo.svg);
+  --image-file-list: url(./Images/list.svg);
+  --image-file-location-on: url(./Images/location-on.svg);
+  --image-file-lock-person: url(./Images/lock-person.svg);
+  --image-file-lock: url(./Images/lock.svg);
+  --image-file-mark-email-unread: url(./Images/mark-email-unread.svg);
+  --image-file-match-case: url(./Images/match-case.svg);
+  --image-file-match-whole-word: url(./Images/match-whole-word.svg);
+  --image-file-memory: url(./Images/memory.svg);
+  --image-file-minus: url(./Images/minus.svg);
+  --image-file-mop: url(./Images/mop.svg);
+  --image-file-mouse: url(./Images/mouse.svg);
+  --image-file-network-settings: url(./Images/network-settings.svg);
+  --image-file-node-stack-icon: url(./Images/node-stack-icon.svg);
+  --image-file-nodejsHex: url(./Images/nodejsHex.svg);
+  --image-file-open-externally: url(./Images/open-externally.svg);
+  --image-file-override: url(./Images/override.svg);
+  --image-file-palette: url(./Images/palette.svg);
+  --image-file-pause-circle: url(./Images/pause-circle.svg);
+  --image-file-pause: url(./Images/pause.svg);
+  --image-file-pen-spark: url(./Images/pen-spark.svg);
+  --image-file-performance-panel-delete-annotation: url(./Images/performance-panel-delete-annotation.svg);
+  --image-file-performance-panel-diagram: url(./Images/performance-panel-diagram.svg);
+  --image-file-performance-panel-entry-label: url(./Images/performance-panel-entry-label.svg);
+  --image-file-performance-panel-time-range: url(./Images/performance-panel-time-range.svg);
+  --image-file-performance: url(./Images/performance.svg);
+  --image-file-person: url(./Images/person.svg);
+  --image-file-photo-camera: url(./Images/photo-camera.svg);
+  --image-file-play: url(./Images/play.svg);
+  --image-file-plus: url(./Images/plus.svg);
+  --image-file-policy: url(./Images/policy.svg);
+  --image-file-popup: url(./Images/popup.svg);
+  --image-file-preview_feature_video_thumbnail: url(./Images/preview_feature_video_thumbnail.svg);
+  --image-file-profile: url(./Images/profile.svg);
+  --image-file-psychiatry: url(./Images/psychiatry.svg);
+  --image-file-record-start: url(./Images/record-start.svg);
+  --image-file-record-stop: url(./Images/record-stop.svg);
+  --image-file-redo: url(./Images/redo.svg);
+  --image-file-refresh: url(./Images/refresh.svg);
+  --image-file-regular-expression: url(./Images/regular-expression.svg);
+  --image-file-replace: url(./Images/replace.svg);
+  --image-file-replay: url(./Images/replay.svg);
+  --image-file-report: url(./Images/report.svg);
+  --image-file-resizeDiagonal: url(./Images/resizeDiagonal.svg);
+  --image-file-resizeHorizontal: url(./Images/resizeHorizontal.svg);
+  --image-file-resizeVertical: url(./Images/resizeVertical.svg);
+  --image-file-resume: url(./Images/resume.svg);
+  --image-file-review: url(./Images/review.svg);
+  --image-file-right-panel-close: url(./Images/right-panel-close.svg);
+  --image-file-right-panel-open: url(./Images/right-panel-open.svg);
+  --image-file-scissors: url(./Images/scissors.svg);
+  --image-file-screen-rotation: url(./Images/screen-rotation.svg);
+  --image-file-search: url(./Images/search.svg);
+  --image-file-select-element: url(./Images/select-element.svg);
+  --image-file-send: url(./Images/send.svg);
+  --image-file-shadow: url(./Images/shadow.svg);
+  --image-file-shield: url(./Images/shield.svg);
+  --image-file-small-status-dot: url(./Images/small-status-dot.svg);
+  --image-file-smart-assistant: url(./Images/smart-assistant.svg);
+  --image-file-snippet: url(./Images/snippet.svg);
+  --image-file-spark-info: url(./Images/spark-info.svg);
+  --image-file-spark: url(./Images/spark.svg);
+  --image-file-speculative-loads: url(./Images/speculative-loads.svg);
+  --image-file-speedster-badge: url(./Images/speedster-badge.svg);
+  --image-file-star: url(./Images/star.svg);
+  --image-file-step-into: url(./Images/step-into.svg);
+  --image-file-step-out: url(./Images/step-out.svg);
+  --image-file-step-over: url(./Images/step-over.svg);
+  --image-file-step: url(./Images/step.svg);
+  --image-file-stop: url(./Images/stop.svg);
+  --image-file-symbol: url(./Images/symbol.svg);
+  --image-file-sync: url(./Images/sync.svg);
+  --image-file-tab-move: url(./Images/tab-move.svg);
+  --image-file-table: url(./Images/table.svg);
+  --image-file-terminal: url(./Images/terminal.svg);
+  --image-file-text-analysis: url(./Images/text-analysis.svg);
+  --image-file-thumb-down-filled: url(./Images/thumb-down-filled.svg);
+  --image-file-thumb-down: url(./Images/thumb-down.svg);
+  --image-file-thumb-up-filled: url(./Images/thumb-up-filled.svg);
+  --image-file-thumb-up: url(./Images/thumb-up.svg);
+  --image-file-tonality: url(./Images/tonality.svg);
+  --image-file-top-panel-close: url(./Images/top-panel-close.svg);
+  --image-file-top-panel-open: url(./Images/top-panel-open.svg);
+  --image-file-touch-app: url(./Images/touch-app.svg);
+  --image-file-triangle-bottom-right: url(./Images/triangle-bottom-right.svg);
+  --image-file-triangle-down: url(./Images/triangle-down.svg);
+  --image-file-triangle-left: url(./Images/triangle-left.svg);
+  --image-file-triangle-right: url(./Images/triangle-right.svg);
+  --image-file-triangle-up: url(./Images/triangle-up.svg);
+  --image-file-trophy: url(./Images/trophy.svg);
+  --image-file-tune: url(./Images/tune.svg);
+  --image-file-undo: url(./Images/undo.svg);
+  --image-file-warning-filled: url(./Images/warning-filled.svg);
+  --image-file-warning: url(./Images/warning.svg);
+  --image-file-watch: url(./Images/watch.svg);
+  --image-file-whatsnew: url(./Images/whatsnew.svg);
+  --image-file-width: url(./Images/width.svg);
+  --image-file-zoom-in: url(./Images/zoom-in.svg);
+
+
+  --sys-size-1: 1px;
+    --sys-size-2: 2px;
+    --sys-size-3: 4px;
+    --sys-size-4: 6px;
+    --sys-size-5: 8px;
+    --sys-size-6: 12px;
+    --sys-size-7: 14px;
+    --sys-size-8: 16px;
+    --sys-size-9: 20px;
+    --sys-size-10: 22px;
+    --sys-size-11: 24px;
+    --sys-size-12: 28px;
+    --sys-size-13: 32px;
+    --sys-size-14: 40px;
+    --sys-size-15: 44px;
+    --sys-size-16: 48px;
+    --sys-size-17: 56px;
+    --sys-size-18: 64px;
+    --sys-size-19: 80px;
+    --sys-size-20: 112px;
+    --sys-size-21: 128px;
+    --sys-size-22: 144px;
+    --sys-size-23: 160px;
+    --sys-size-24: 176px;
+    --sys-size-25: 192px;
+    --sys-size-26: 208px;
+    --sys-size-27: 224px;
+    --sys-size-28: 240px;
+    --sys-size-29: 256px;
+    --sys-size-30: 288px;
+    --sys-size-31: 320px;
+    --sys-size-32: 384px;
+    --sys-size-33: 448px;
+    --sys-size-34: 512px;
+    --sys-size-35: 576px;
+    --sys-size-36: 672px;
+    --sys-size-37: 768px;
+    --sys-size-38: 896px;
+    --sys-size-39: 1024px;
+    --sys-size-40: 1152px;
+    --sys-size-41: 1280px;
+    
+}
+
+.app-icon {
+    flex-grow: 0;
+    flex-shrink: 0;
+    display: inline-block;
+    width: var(--sys-size-9);
+    height: var(--sys-size-9);
+    color: var(--icon-default);
+    vertical-align: sub;
+    position: relative;
+}
+
+.app-icon.extra-small {
+    height: var(--sys-size-6);
+    width: var(--sys-size-6);
+}
+
+.app-icon.small {
+    height: var(--sys-size-7);
+    width: var(--sys-size-7);
+}
+
+.app-icon.medium {
+    height: var(--sys-size-8);
+    width: var(--sys-size-8);
+}
+
+.app-icon.large {
+    height: 18px;
+    width: 18px;
+}
+
+.app-icon.extra-large {
+    height: var(--sys-size-9);
+    width: var(--sys-size-9);
+}
+
+.app-icon.toggled {
+    color: var(--icon-toggled);
+}
+
+.app-icon[hidden] {
+    display: none;
+}
+
+.app-icon[name="warning-filled"],
+.app-icon[name="issue-exclamation-filled"] {
+    color: var(--icon-warning);
+}
+
+.app-icon[name="cross-circle"],
+.app-icon[name="cross-circle-filled"],
+.app-icon[name="issue-cross-filled"],
+.app-icon[name="small-status-dot"] {
+    color: var(--icon-error);
+}
+
+.app-icon[name="issue-text-filled"] {
+    color: var(--icon-info);
+}
+
+.app-icon[name="large-arrow-right-filled"] {
+    color: var(--icon-arrow-main-thread);
+}
+
+.app-icon[name="code-circle"] {
+    color: var(--icon-link);
+}
+
+.app-icon[name="file-document"] {
+    color: var(--icon-file-document);
+    --icon-url: url("./Images/file-document.svg")
+}
+
+.app-icon[name="file-font"] {
+    color: var(--icon-file-font);
+}
+
+.app-icon[name="file-script"] {
+    color: var(--icon-file-script);
+}
+
+.app-icon[name="file-stylesheet"] {
+    color: var(--icon-file-styles);
+}
+
+.app-icon[name="file-media"] {
+    color: var(--icon-file-media);
+}
+
+.app-icon[name="triangle-up"],
+.app-icon[name="triangle-down"],
+.app-icon[name="triangle-left"],
+.app-icon[name="triangle-right"] {
+    width: var(--sys-size-7);
+    height: var(--sys-size-7);
+    vertical-align: baseline;
+}
+
+.app-icon span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: currentcolor;
+    mask: var(--icon-url, url("data:image/svg+xml,%3Csvg width='1' height='1' fill='%23000' xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E")) center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+    .app-icon span {
+        forced-color-adjust: none;
+    }
+}
