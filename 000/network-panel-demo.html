@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Network Panel Demo</title>
+  <link rel="stylesheet" href="network.css" />
+  <link rel="stylesheet" href="./design_system_tokens.css" />
+  <link rel="stylesheet" href="./legacy/filter.css" />
+</head>
+
+<body>
+  <div class="app">
+    <div class="toolbar">
+      <label class="filter-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4h18l-7 8v6l-4 2v-8z" />
+        </svg>
+        <input id="filterInput" type="search" placeholder="Filter" autocomplete="off" />
+      </label>
+      <label class="invert"><input id="invert" type="checkbox" /><span>Invert</span></label>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="filters" id="filters2">
+      <div class="widget hbox filter-bar" jslog="Toolbar; context: filter-bar" autofocus="">
+        <style>
+          .filter-bar,
+          .filter-bar.hbox {
+            background-color: var(--sys-color-cdt-base-container);
+            flex: none;
+            flex-wrap: wrap;
+            align-items: center;
+            border-bottom: var(--sys-size-1) solid var(--sys-color-divider);
+            color: var(--sys-color-on-surface-subtle)
+          }
+
+          .text-filter {
+            flex-grow: 1;
+            min-width: var(--sys-size-25);
+            max-width: var(--sys-size-36)
+          }
+
+          .filter-bitset-filter {
+            padding: var(--sys-size-2);
+            display: inline-flex;
+            overflow: hidden;
+            min-height: var(--sys-size-11);
+            height: auto;
+            flex-wrap: wrap;
+            row-gap: var(--sys-size-2);
+            position: relative;
+            margin: 0
+          }
+
+          .filter-bitset-filter span {
+            color: var(--sys-color-on-surface);
+            outline: var(--sys-size-1) solid var(--sys-color-neutral-outline);
+            outline-offset: calc(-1 * var(--sys-size-1));
+            box-sizing: border-box;
+            display: inline-block;
+            flex: none;
+            margin: auto var(--sys-size-2);
+            padding: 3px var(--sys-size-4);
+            background: transparent;
+            border-radius: var(--sys-size-4);
+            overflow: hidden;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: var(--sys-typescale-body5-size)
+          }
+
+          .filter-bitset-filter span:focus-visible {
+            outline: var(--sys-size-2) solid var(--sys-color-state-focus-ring)
+          }
+
+          .filter-bitset-filter span:hover {
+            background: var(--sys-color-state-hover-on-subtle)
+          }
+
+          .filter-bitset-filter span:hover:not(:focus-visible) {
+            outline: none
+          }
+
+          .filter-bitset-filter span.selected,
+          .filter-bitset-filter span:active {
+            color: var(--sys-color-on-tonal-container);
+            background-color: var(--sys-color-tonal-container)
+          }
+
+          .filter-bitset-filter span.selected:not(:focus-visible),
+          .filter-bitset-filter span:active:not(:focus-visible) {
+            outline: none
+          }
+
+          .filter-bitset-filter-divider {
+            background-color: var(--sys-color-divider);
+            height: var(--sys-size-8);
+            width: var(--sys-size-1);
+            margin: auto var(--sys-size-2);
+            display: inline-block
+          }
+
+          .filter-checkbox-filter {
+            padding-left: var(--sys-size-1);
+            padding-right: 7px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            display: inline-flex;
+            vertical-align: middle;
+            height: var(--sys-size-11);
+            position: relative
+          }
+
+          .filter-checkbox-filter>devtools-checkbox {
+            display: flex;
+            margin: auto 0
+          }
+
+          .toolbar-has-dropdown-shrinkable {
+            flex-shrink: 1
+          }
+
+          .filter-divider {
+            background-color: var(--sys-color-divider);
+            width: var(--sys-size-1);
+            margin: 5px var(--sys-size-3);
+            height: var(--sys-size-8)
+          }
+
+          .toolbar-button {
+            white-space: nowrap;
+            overflow: hidden;
+            min-width: var(--sys-size-12);
+            background: transparent;
+            border-radius: 0
+          }
+
+          .toolbar-button .active-filters-count {
+            margin-right: 5px;
+            --override-adorner-background-color: var(--sys-color-tonal-container);
+            --override-adorner-border-color: var(--sys-color-tonal-container);
+            --override-adorner-text-color: var(--sys-color-primary);
+            --override-adorner-font-size: 10px;
+            font-weight: 700
+          }
+
+          .toolbar-text {
+            margin: 0 var(--sys-size-3) 0 0;
+            text-overflow: ellipsis;
+            flex: auto;
+            overflow: hidden;
+            text-align: right
+          }
+
+          .dropdown-filterbar {
+            justify-content: space-between;
+            align-items: center;
+            height: var(--sys-size-9);
+            margin: 0 var(--sys-size-3) 0 var(--sys-size-5);
+            border: none;
+            border-radius: var(--sys-shape-corner-extra-small);
+            display: flex;
+            background-color: transparent;
+            color: var(--sys-color-on-surface-subtle);
+
+            .toolbar-dropdown-arrow {
+              top: var(--sys-size-1)
+            }
+
+            &:hover {
+              background-color: var(--sys-color-state-hover-on-subtle)
+            }
+
+            &:active {
+              background-color: var(--sys-color-state-ripple-neutral-on-subtle)
+            }
+
+            &:hover:active {
+              background: linear-gradient(var(--sys-color-state-hover-on-subtle), var(--sys-color-state-hover-on-subtle)), linear-gradient(var(--sys-color-state-ripple-neutral-on-subtle), var(--sys-color-state-ripple-neutral-on-subtle))
+            }
+
+            &:focus-visible {
+              outline: var(--sys-size-2) solid var(--sys-color-state-focus-ring)
+            }
+          }
+
+          @media (forced-colors: active) {
+
+            .filter-bitset-filter span:hover,
+            .filter-bitset-filter span.selected,
+            .filter-bitset-filter span:active {
+              forced-color-adjust: none;
+              background: Highlight;
+              color: HighlightText
+            }
+          }
+
+          /*# sourceURL=devtools://devtools/bundled/ui/legacy/filter.css */
+        </style>
+        <div class="text-filter"><devtools-toolbar role="toolbar"
+            style="border-bottom-width: medium; border-bottom-style: none; border-bottom-color: currentcolor;">
+            <div class="toolbar-input toolbar-input-empty toolbar-filter" style="flex-grow: 1; flex-shrink: 1;">
+              <devtools-icon role="presentation" name="filter"></devtools-icon><span class="toolbar-prompt-proxy"
+                title="e.g. /small[d]+/ url:a.com/b" style="display: inline-block;">
+                <style>
+                  .text-prompt-root {
+                    display: flex;
+                    align-items: center
+                  }
+
+                  .text-prompt-editing {
+                    box-shadow: var(--drop-shadow);
+                    background-color: var(--sys-color-cdt-base-container);
+                    text-overflow: clip !important;
+                    margin: 0 calc(-1 * var(--sys-size-2)) calc(-1 * var(--sys-size-1));
+                    padding: 0 var(--sys-size-2) var(--sys-size-1);
+                    opacity: 100% !important
+                  }
+
+                  .text-prompt {
+                    cursor: text;
+                    overflow-x: visible;
+                    min-width: var(--devtools-text-prompt-min-width, auto)
+                  }
+
+                  :host([render-as-block]) .text-prompt-root,
+                  :host([render-as-block]) .text-prompt {
+                    flex: auto;
+                    width: 100%
+                  }
+
+                  :host([render-as-block]) .text-prompt:focus {
+                    outline: none
+                  }
+
+                  .text-prompt::-webkit-scrollbar {
+                    display: none
+                  }
+
+                  .text-prompt-editing>.text-prompt {
+                    color: var(--sys-color-on-surface) !important;
+                    text-decoration: none !important;
+                    white-space: pre
+                  }
+
+                  .text-prompt>.auto-complete-text {
+                    color: var(--sys-color-token-subtle) !important
+                  }
+
+                  :host(:invalid) .text-prompt {
+                    outline: var(--sys-color-error) auto var(--sys-size-1)
+                  }
+
+                  .text-prompt[data-placeholder] {
+                    &:empty::before {
+                      content: attr(data-placeholder);
+                      color: var(--sys-color-on-surface-subtle)
+                    }
+
+                    &.disabled:empty::before {
+                      color: var(--sys-color-state-disabled)
+                    }
+                  }
+
+                  .text-prompt:not([data-placeholder]):empty::after {
+                    content: "\00A0";
+                    width: 0;
+                    display: block
+                  }
+
+                  .text-prompt.disabled {
+                    color: var(--sys-color-state-disabled);
+                    cursor: default
+                  }
+
+                  .text-prompt-editing br {
+                    display: none
+                  }
+
+                  .text-prompt-root:not(:focus-within) ::selection {
+                    background: transparent;
+                    color: currentcolor
+                  }
+
+                  @media (forced-colors: active) {
+                    .text-prompt[data-placeholder]:empty::before {
+                      color: GrayText !important
+                    }
+
+                    .text-prompt.disabled {
+                      opacity: 100%
+                    }
+                  }
+
+                  /*# sourceURL=devtools://devtools/bundled/ui/legacy/textPrompt.css */
+                </style>
+                <div class="text-prompt-root">
+                  <div class="toolbar-input-prompt text-prompt" aria-label="Filter"
+                    jslog="TextField; track: keydown: ArrowLeft|ArrowUp|PageUp|Home|PageDown|ArrowRight|ArrowDown|End|Space|Tab|Enter|Escape, change; context: filter"
+                    role="combobox" contenteditable="plaintext-only" aria-autocomplete="both" aria-haspopup="listbox"
+                    aria-expanded="false" data-placeholder="Filter"></div>
+                </div>
+              </span><devtools-button role="presentation" title="Clear" class="toolbar-input-clear-button"
+                jslog="Action; context: clear; track: click; parent: mapped" aria-label="Clear"
+                tabindex="-1"></devtools-button>
+            </div>
+          </devtools-toolbar></div>
+        <div class="filter-checkbox-filter" title="Inverts the search filter"><devtools-checkbox></devtools-checkbox>
+        </div>
+        <div class="filter-divider"></div>
+        <div aria-label="Show only/hide requests dropdown" jslog="DropDown; context: more-filters; track: click"><button
+            class="toolbar-button toolbar-has-dropdown dropdown-filterbar" aria-label="Show only/hide requests"
+            title="Show only/hide requests" role="button" aria-haspopup="true"><devtools-adorner
+              class="active-filters-count hidden" aria-label="countWrapper"><span>0</span></devtools-adorner>
+            <div class="toolbar-text">More filters</div><devtools-icon role="presentation" name="triangle-down"
+              class="toolbar-dropdown-arrow"></devtools-icon>
+          </button></div>
+        <div class="filter-bitset-filter" jslog="Section; context: filter-bitset" role="listbox"
+          aria-multiselectable="true" title="⌘ Click to select multiple types" aria-label="Request types to include">
+          <span class="all selected" tabindex="0" role="option" jslog="Item; context: all; track: click"
+            aria-selected="true">All</span>
+          <div class="filter-bitset-filter-divider"></div><span class="Fetch and XHR" tabindex="-1" role="option"
+            title="Fetch and XHR" jslog="Item; context: xhr; track: click" aria-selected="false">Fetch/XHR</span><span
+            class="Document" tabindex="-1" role="option" title="Document" jslog="Item; context: document; track: click"
+            aria-selected="false">Doc</span><span class="CSS" tabindex="-1" role="option" title="CSS"
+            jslog="Item; context: stylesheet; track: click" aria-selected="false">CSS</span><span class="JavaScript"
+            tabindex="-1" role="option" title="JavaScript" jslog="Item; context: script; track: click"
+            aria-selected="false">JS</span><span class="Font" tabindex="-1" role="option" title="Font"
+            jslog="Item; context: font; track: click" aria-selected="false">Font</span><span class="Image" tabindex="-1"
+            role="option" title="Image" jslog="Item; context: image; track: click" aria-selected="false">Img</span><span
+            class="Media" tabindex="-1" role="option" title="Media" jslog="Item; context: media; track: click"
+            aria-selected="false">Media</span><span class="Manifest" tabindex="-1" role="option" title="Manifest"
+            jslog="Item; context: manifest; track: click" aria-selected="false">Manifest</span><span class="Socket"
+            tabindex="-1" role="option" title="WebSocket | WebTransport | DirectSocket"
+            jslog="Item; context: socket; track: click" aria-selected="false">Socket</span><span class="WebAssembly"
+            tabindex="-1" role="option" title="WebAssembly" jslog="Item; context: wasm; track: click"
+            aria-selected="false">Wasm</span><span class="Other" tabindex="-1" role="option" title="Other"
+            jslog="Item; context: other; track: click" aria-selected="false">Other</span>
+        </div>
+      </div>
+    </div>
+    <div class="workspace">
+      <section class="list-pane" id="listPane">
+        <div class="table-wrap">
+          <table>
+            <colgroup>
+              <col style="width: 35%" />
+              <col style="width: 24%" />
+              <col style="width: 17%" />
+              <col style="width: 22%" />
+              <col style="width: 15%" />
+              <col style="width: 19%" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Path</th>
+                <th>Status</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="requestRows"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden>No matching requests</div>
+        </div>
+      </section>
+      <section class="detail-pane" id="detailPane">
+        <div class="detail-head">
+          <button class="close-detail" id="closeDetail" title="Close details">×</button>
+          <nav class="tabs" id="tabs"></nav>
+          <div class="tabbed-pane-header-contents">
+            <div class="tabbed-pane-header-tabs" role="tablist" style="">
+              <div class="tabbed-pane-header-tab" id="tab-headers-component" role="tab" aria-selected="false"
+                aria-label="Headers" tabindex="-1"
+                jslog="PanelTabHeader; track: click, drag; context: headers-component" style="width: 69px;"><span
+                  class="tabbed-pane-header-tab-icon tabbed-pane-header-tab-slot-container" style="display: none;">
+                  <slot name="icon-headers-component"></slot>
+                </span><span class="tabbed-pane-header-tab-title" title="Headers">Headers</span><span
+                  class="tabbed-pane-header-tab-suffix-element tabbed-pane-header-tab-slot-container"
+                  style="display: none;">
+                  <slot name="suffix-headers-component"></slot>
+                </span></div>
+              <div class="tabbed-pane-header-tab" id="tab-preview" role="tab" aria-selected="false" aria-label="Preview"
+                tabindex="-1" jslog="PanelTabHeader; track: click, drag; context: preview" style="width: 66px;"><span
+                  class="tabbed-pane-header-tab-icon tabbed-pane-header-tab-slot-container" style="display: none;">
+                  <slot name="icon-preview"></slot>
+                </span><span class="tabbed-pane-header-tab-title" title="Response preview">Preview</span><span
+                  class="tabbed-pane-header-tab-suffix-element tabbed-pane-header-tab-slot-container"
+                  style="display: none;">
+                  <slot name="suffix-preview"></slot>
+                </span></div>
+              <div class="tabbed-pane-header-tab selected" id="tab-response" role="tab" aria-selected="true"
+                aria-label="Response" tabindex="0" jslog="PanelTabHeader; track: click, drag; context: response"
+                style="width: 77px;"><span class="tabbed-pane-header-tab-icon tabbed-pane-header-tab-slot-container"
+                  style="display: none;">
+                  <slot name="icon-response"></slot>
+                </span><span class="tabbed-pane-header-tab-title" title="Raw response data">Response</span><span
+                  class="tabbed-pane-header-tab-suffix-element tabbed-pane-header-tab-slot-container"
+                  style="display: none;">
+                  <slot name="suffix-response"></slot>
+                </span></div>
+              <div class="tabbed-pane-header-tab" id="tab-initiator" role="tab" aria-selected="false"
+                aria-label="Initiator" tabindex="-1" jslog="PanelTabHeader; track: click, drag; context: initiator"
+                style="width: 65px;"><span class="tabbed-pane-header-tab-icon tabbed-pane-header-tab-slot-container"
+                  style="display: none;">
+                  <slot name="icon-initiator"></slot>
+                </span><span class="tabbed-pane-header-tab-title"
+                  title="Request initiator call stack">Initiator</span><span
+                  class="tabbed-pane-header-tab-suffix-element tabbed-pane-header-tab-slot-container"
+                  style="display: none;">
+                  <slot name="suffix-initiator"></slot>
+                </span></div>
+              <div class="tabbed-pane-header-tab" id="tab-timing" role="tab" aria-selected="false" aria-label="Timing"
+                tabindex="-1" jslog="PanelTabHeader; track: click, drag; context: timing" style="width: 60px;"><span
+                  class="tabbed-pane-header-tab-icon tabbed-pane-header-tab-slot-container" style="display: none;">
+                  <slot name="icon-timing"></slot>
+                </span><span class="tabbed-pane-header-tab-title"
+                  title="Request and response timeline">Timing</span><span
+                  class="tabbed-pane-header-tab-suffix-element tabbed-pane-header-tab-slot-container"
+                  style="display: none;">
+                  <slot name="suffix-timing"></slot>
+                </span></div>
+            </div>
+            <slot name="trailing-button" class="tabbed-pane-trailing-button"></slot>
+            <div class="tabbed-pane-tab-slider enabled" style="width: 77px; transform: translateX(135px) scaleY(0.75);">
+            </div>
+          </div>
+        </div>
+        <div class="detail-content" id="detailContent"></div>
+      </section>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="modalTitle">Source</span><button id="modalClose">×</button>
+      </div>
+      <pre id="modalText"></pre>
+    </div>
+  </div>
+  <script>
+    const requests = [
+      {
+        name: 'manifest.json',
+        path: '/__BardChatUi/manifest.json',
+        status: '(blocked:csp)',
+        type: 'manifest',
+        size: '0.0 kB',
+        time: '0 ms',
+        kind: 'Manifest',
+        error: true,
+        mime: '',
+        headers: {
+          'Request URL': 'https://example.test/__BardChatUi/manifest.json',
+          'Request Method': 'GET',
+          'Status Code': '(blocked:csp)',
+          'Referrer Policy': 'strict-origin-when-cross-origin',
+        },
+        response: '',
+        initiator: 'document',
+      },
+      {
+        name: 'cspreport',
+        path: '/__BardChatUi/cspreport',
+        status: '204',
+        type: 'text/html',
+        size: '0.0 kB',
+        time: '95 ms',
+        kind: 'Other',
+        mime: 'text/html',
+        headers: {
+          'Request URL': 'https://example.test/__BardChatUi/cspreport',
+          'Request Method': 'POST',
+          'Status Code': '204 No Content',
+          'Content-Type': 'text/html',
+        },
+        response: '',
+        initiator: 'fetch',
+      },
+      {
+        name: 'file-attachment-B5OYnBEW.js',
+        path: '/assets/file-attachment-B5OYnBEW.js',
+        status: '200',
+        type: 'script',
+        size: '4.4 kB',
+        time: '43 ms',
+        kind: 'JS',
+        mime: 'text/javascript',
+        headers: {
+          'Request URL': 'https://example.test/assets/file-attachment-B5OYnBEW.js',
+          'Request Method': 'GET',
+          'Status Code': '200 OK',
+          'Content-Type': 'text/javascript',
+          'Cache-Control': 'public, max-age=31536000',
+        },
+        response:
+          "(()=>{const attachment={name:'file-attachment'};export default attachment;})();",
+        initiator: 'script',
+      },
+      {
+        name: 'UsageMeter-dhxuhZgm.css',
+        path: '/assets/UsageMeter-dhxuhZgm.css',
+        status: '200',
+        type: 'stylesheet',
+        size: '2.6 kB',
+        time: '41 ms',
+        kind: 'CSS',
+        headers: {
+          'Request URL': 'https://example.test/assets/UsageMeter-dhxuhZgm.css',
+          'Request Method': 'GET',
+          'Status Code': '200 OK',
+          'Content-Type': 'text/css',
+        },
+        response: '.usage-meter{display:flex;align-items:center;gap:8px}',
+        initiator: 'link',
+      },
+      {
+        name: 'ComposerProviders-BloHy50.css',
+        path: '/assets/ComposerProviders-BloHy50.css',
+        status: '200',
+        type: 'stylesheet',
+        size: '3.3 kB',
+        time: '40 ms',
+        kind: 'CSS',
+        headers: {
+          'Request URL': 'https://example.test/assets/ComposerProviders-BloHy50.css',
+          'Request Method': 'GET',
+          'Status Code': '200 OK',
+          'Content-Type': 'text/css',
+        },
+        response: '.composer-provider{display:grid;grid-template-columns:1fr auto}',
+        initiator: 'link',
+      },
+      {
+        name: 'NewChatOptions-D1TXvkM_.css',
+        path: '/assets/NewChatOptions-D1TXvkM_.css',
+        status: '200',
+        type: 'stylesheet',
+        size: '2.6 kB',
+        time: '41 ms',
+        kind: 'CSS',
+        headers: {
+          'Request URL': 'https://example.test/assets/NewChatOptions-D1TXvkM_.css',
+          'Request Method': 'GET',
+          'Status Code': '200 OK',
+          'Content-Type': 'text/css',
+        },
+        response: '.new-chat-options{padding:12px}',
+        initiator: 'link',
+      },
+      {
+        name: 'EmbeddedChat-DyO8v9xk.css',
+        path: '/assets/EmbeddedChat-DyO8v9xk.css',
+        status: '200',
+        type: 'stylesheet',
+        size: '3.9 kB',
+        time: '39 ms',
+        kind: 'CSS',
+        headers: {
+          'Request URL': 'https://example.test/assets/EmbeddedChat-DyO8v9xk.css',
+          'Request Method': 'GET',
+          'Status Code': '200 OK',
+          'Content-Type': 'text/css',
+        },
+        response: '.embedded-chat{width:100%;min-height:300px}',
+        initiator: 'link',
+      },
+      {
+        name: 'collect',
+        path: '/github/collect',
+        status: '204',
+        type: 'ping',
+        size: '0.5 kB',
+        time: '72 ms',
+        kind: 'Other',
+        mime: 'text/plain',
+        headers: {
+          'Request URL': 'https://example.test/github/collect',
+          'Request Method': 'POST',
+          'Status Code': '204 No Content',
+        },
+        response: '',
+        initiator: 'fetch',
+      },
+      {
+        name: 'm=nGS0Pc?&li=BardChatUi.OdN0xxKvxzQ...',
+        path: '/log?format=json&hasfast=true&authuser=0',
+        status: '200',
+        type: 'fetch',
+        size: '1.8 kB',
+        time: '68 ms',
+        kind: 'Fetch/XHR',
+        mime: 'application/json',
+        headers: {
+          'Request URL': 'https://example.test/log?format=json&hasfast=true&authuser=0',
+          'Request Method': 'POST',
+          'Status Code': '200 OK',
+          'Content-Type': 'application/json',
+        },
+        query: { format: 'json', hasfast: 'true', authuser: '0' },
+        payload: [
+          [1, null, null, null, null, null, null, null, null, null],
+          2719,
+          [[1795913207488, null, null, null, null, null, null]],
+          1795913217489,
+          null,
+          null,
+        ],
+        response: { ok: true, events: [], timestamp: 1795913217489 },
+        initiator: 'fetch',
+      },
+      {
+        name: 'log?format=json&hasfast=true&authuser=0',
+        path: '/log?format=json&hasfast=true&authuser=0',
+        status: '200',
+        type: 'fetch',
+        size: '1.2 kB',
+        time: '51 ms',
+        kind: 'Fetch/XHR',
+        mime: 'application/json',
+        headers: {
+          'Request URL': 'https://example.test/log?format=json&hasfast=true&authuser=0',
+          'Request Method': 'POST',
+          'Status Code': '200 OK',
+          'Content-Type': 'application/json',
+        },
+        query: { format: 'json', hasfast: 'true', authuser: '0' },
+        payload: { event: 'page_view', client: 'web', authuser: 0 },
+        response: { success: true },
+        initiator: 'fetch',
+      },
+      {
+        name: 'channel?VER=8&gsessionid=PMApQDFSbvC...',
+        path: '/channel?VER=8&gsessionid=PMApQDFSbvC',
+        status: '200',
+        type: 'xhr',
+        size: '0.8 kB',
+        time: '120 ms',
+        kind: 'Fetch/XHR',
+        mime: 'application/json',
+        headers: {
+          'Request URL': 'https://example.test/channel?VER=8&gsessionid=PMApQDFSbvC',
+          'Request Method': 'POST',
+          'Status Code': '200 OK',
+        },
+        payload: { VER: 8, session: 'PMApQDFSbvC' },
+        response: { connected: true },
+        initiator: 'xhr',
+      },
+      {
+        name: 'refreshCreds?key=AIzaSyBWW50ghQ5qHpM...',
+        path: '/refreshCreds?key=AIzaSyBWW50ghQ5qHpM',
+        status: '200',
+        type: 'fetch',
+        size: '0.3 kB',
+        time: '34 ms',
+        kind: 'Fetch/XHR',
+        mime: 'application/json',
+        headers: {
+          'Request URL': 'https://example.test/refreshCreds?key=AIzaSyBWW50ghQ5qHpM',
+          'Request Method': 'POST',
+          'Status Code': '200 OK',
+        },
+        payload: { refresh: true },
+        response: { token: '[redacted]' },
+        initiator: 'fetch',
+      },
+      {
+        name: 'logo.svg',
+        path: '/assets/logo.svg',
+        status: '200',
+        type: 'svg',
+        size: '1.1 kB',
+        time: '22 ms',
+        kind: 'Img',
+        mime: 'image/svg+xml',
+        headers: {
+          'Request URL': 'https://example.test/assets/logo.svg',
+          'Request Method': 'GET',
+          'Status Code': '200 OK',
+        },
+        response: '<svg></svg>',
+        initiator: 'img',
+      },
+      {
+        name: 'app.woff2',
+        path: '/assets/app.woff2',
+        status: '200',
+        type: 'font',
+        size: '18.2 kB',
+        time: '31 ms',
+        kind: 'Font',
+        mime: 'font/woff2',
+        headers: {
+          'Request URL': 'https://example.test/assets/app.woff2',
+          'Request Method': 'GET',
+          'Status Code': '200 OK',
+        },
+        response: '',
+        initiator: 'css',
+      },
+      {
+        name: 'movie.mp4',
+        path: '/media/movie.mp4',
+        status: '206',
+        type: 'media',
+        size: '1.4 MB',
+        time: '310 ms',
+        kind: 'Media',
+        mime: 'video/mp4',
+        headers: {
+          'Request URL': 'https://example.test/media/movie.mp4',
+          'Request Method': 'GET',
+          'Status Code': '206 Partial Content',
+        },
+        response: 'Binary media response',
+        initiator: 'video',
+      },
+      {
+        name: 'worker.wasm',
+        path: '/assets/worker.wasm',
+        status: '200',
+        type: 'wasm',
+        size: '28.0 kB',
+        time: '52 ms',
+        kind: 'Wasm',
+        mime: 'application/wasm',
+        headers: {
+          'Request URL': 'https://example.test/assets/worker.wasm',
+          'Request Method': 'GET',
+          'Status Code': '200 OK',
+        },
+        response: 'WebAssembly binary',
+        initiator: 'script',
+      },
+    ]
+    const categories = [
+      'All',
+      'Fetch/XHR',
+      'Doc',
+      'CSS',
+      'JS',
+      'Font',
+      'Img',
+      'Media',
+      'Manifest',
+      'Socket',
+      'Wasm',
+      'Other',
+    ]
+    const tabs = ['Headers', 'Payload', 'Preview', 'Response', 'Initiator', 'Timing']
+    let selected = 0,
+      activeCategory = 'All',
+      activeTab = 'Payload'
+    const $ = (id) => document.getElementById(id)
+    function iconFor(r) {
+      if (r.error) return '<span class="status-icon error">×</span>'
+      if (r.kind === 'CSS') return '<span class="status-icon css">◇</span>'
+      if (r.kind === 'JS' || r.kind === 'Fetch/XHR')
+        return '<span class="status-icon script">‹›</span>'
+      if (r.kind === 'Doc') return '<span class="status-icon doc"></span>'
+      if (r.kind === 'Img') return '<span class="status-icon image">▧</span>'
+      if (r.kind === 'Manifest') return '<span class="status-icon other">▤</span>'
+      return '<span class="status-icon other">□</span>'
+    }
+    function renderFilters() {
+      $('filters').innerHTML = categories
+        .map(
+          (c) =>
+            `<button class="filter-btn ${c === activeCategory ? 'active' : ''}" data-kind="${c}">${c}</button>`,
+        )
+        .join('')
+      $('filters')
+        .querySelectorAll('button')
+        .forEach((b) =>
+          b.addEventListener('click', () => {
+            activeCategory = b.dataset.kind
+            renderFilters()
+            renderRows()
+          }),
+        )
+    }
+    function matches(r) {
+      const q = $('filterInput').value.trim().toLowerCase()
+      const category = activeCategory === 'All' || r.kind === activeCategory
+      const text = [r.name, r.path, r.status, r.type, r.kind].join(' ').toLowerCase().includes(q)
+      const result = category && text
+      return $('invert').checked ? !result : result
+    }
+    function renderRows() {
+      const rows = requests.map((r, i) => ({ r, i })).filter((x) => matches(x.r))
+      $('requestRows').innerHTML = rows
+        .map(
+          ({
+            r,
+            i,
+          }) => `<tr data-index="${i}" class="${i === selected ? 'selected ' : ''}${r.error ? 'error' : ''}">
+ <td title="${esc(r.name)}"><div class="name-cell">${iconFor(r)}<span>${esc(r.name)}</span></div></td>
+ <td title="${esc(r.path)}">${esc(r.path)}</td><td>${esc(r.status)}</td><td>${esc(r.type)}</td>
+ <td class="num">${esc(r.size)}</td><td class="num">${esc(r.time)}</td></tr>`,
+        )
+        .join('')
+      $('empty').hidden = rows.length > 0
+      $('requestRows')
+        .querySelectorAll('tr')
+        .forEach((tr) =>
+          tr.addEventListener('click', () => {
+            selected = +tr.dataset.index
+            renderRows()
+            renderDetail()
+          }),
+        )
+    }
+    function esc(s) {
+      return String(s ?? '').replace(
+        /[&<>"']/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+      )
+    }
+    function renderTabs() {
+      $('tabs').innerHTML = tabs
+        .map(
+          (t) =>
+            `<button class="tab ${t === activeTab ? 'active' : ''}" data-tab="${t}">${t}</button>`,
+        )
+        .join('')
+      $('tabs')
+        .querySelectorAll('button')
+        .forEach((b) =>
+          b.addEventListener('click', () => {
+            activeTab = b.dataset.tab
+            renderTabs()
+            renderDetailContent()
+          }),
+        )
+    }
+    function section(title, body, collapsed = false, action = '') {
+      return `<section class="detail-section collapsible ${collapsed ? 'collapsed' : ''}"><div class="section-title"><span class="chevron"></span><span>${title}</span>${action}</div><div class="section-body">${body}</div></section>`
+    }
+    function kv(obj) {
+      return `<div class="kv">${Object.entries(obj || {})
+        .map(
+          ([k, v]) =>
+            `<div class="key">${esc(k)}</div><div class="value">${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</div>`,
+        )
+        .join('')}</div>`
+    }
+    function tree(value) {
+      let counter = 0
+      function node(v, key, depth = 0) {
+        const id = counter++,
+          isObj = v !== null && typeof v === 'object',
+          arr = Array.isArray(v),
+          entries = isObj ? Object.entries(v) : []
+        const label = key === null ? '' : `<span class="tree-index">${esc(key)}:</span> `
+        if (!isObj) return `<div class="tree-line">${label}${scalar(v)}</div>`
+        const summary = arr
+          ? `[${entries.length ? entries.length + ' items' : ''}]`
+          : `{${entries.length ? entries.length + ' properties' : ''}}`
+        const children = entries.map(([k, val]) => node(val, k, depth + 1)).join('')
+        return `<div class="tree-node"><div class="tree-line"><span class="tree-toggle ${entries.length ? 'open' : 'empty'}" data-node="${id}"></span>${label}<span>${summary}</span></div><div class="tree-children" data-parent="${id}">${children}</div></div>`
+      }
+      function scalar(v) {
+        if (v === null) return '<span class="tree-null">null</span>'
+        if (typeof v === 'number') return `<span class="tree-number">${v}</span>`
+        if (typeof v === 'boolean') return `<span class="tree-boolean">${v}</span>`
+        return `<span class="tree-string">"${esc(v)}"</span>`
+      }
+      return `<div class="payload-tree">${node(value, null)}</div>`
+    }
+    function renderDetail() {
+      renderTabs()
+      renderDetailContent()
+    }
+    function renderDetailContent() {
+      const r = requests[selected]
+      let out = ''
+      if (activeTab === 'Headers') {
+        out = section('General', kv(r.headers || {}))
+        if (r.query) out += section('Query String Parameters', kv(r.query))
+        out += section(
+          'Response Headers',
+          kv({ 'Content-Type': r.mime || '—', 'Content-Length': r.size, 'Cache-Control': '—' }),
+          true,
+        )
+        out += section(
+          'Request Headers',
+          kv({
+            'Accept': '*/*',
+            'Accept-Encoding': 'gzip, deflate, br',
+            'User-Agent': 'Mozilla/5.0',
+          }),
+          true,
+        )
+      } else if (activeTab === 'Payload') {
+        if (r.query)
+          out += section(
+            'Query string parameters',
+            kv(r.query),
+            false,
+            `<button class="action-btn" data-action="source-query">View source</button><button class="action-btn" data-action="url">View URL-encoded</button>`,
+          )
+        if (r.payload !== undefined)
+          out += section(
+            'Request payload',
+            tree(r.payload),
+            false,
+            `<button class="action-btn" data-action="source-payload">View source</button>`,
+          )
+        if (!r.query && r.payload === undefined)
+          out = '<div class="placeholder">This request has no payload.</div>'
+      } else if (activeTab === 'Preview') {
+        out = r.response
+          ? tree(r.response)
+          : '<div class="placeholder">No preview available</div>'
+      } else if (activeTab === 'Response') {
+        out = `<pre class="raw-view">${esc(typeof r.response === 'string' ? r.response : JSON.stringify(r.response ?? '', null, 2))}</pre>`
+      } else if (activeTab === 'Initiator') {
+        out = section(
+          'Initiator',
+          kv({
+            'Type': r.initiator || '—',
+            'Request': r.name,
+            'Initiated by': 'Parser / Script',
+          }),
+        )
+        out += '<div class="placeholder">Initiator chain visualization</div>'
+      } else if (activeTab === 'Timing') {
+        out = section(
+          'Resource timing',
+          kv({
+            'Queueing': '0.4 ms',
+            'Stalled': '1.2 ms',
+            'Request sent': '0.1 ms',
+            'Waiting for server response': '18.6 ms',
+            'Content Download': r.time,
+            'Total': r.time,
+          }),
+        )
+      }
+      $('detailContent').innerHTML = out
+      $('detailContent')
+        .querySelectorAll('.collapsible .section-title')
+        .forEach((el) =>
+          el.addEventListener('click', () => el.parentElement.classList.toggle('collapsed')),
+        )
+      $('detailContent')
+        .querySelectorAll('.tree-toggle:not(.empty)')
+        .forEach((el) =>
+          el.addEventListener('click', () => {
+            el.classList.toggle('open')
+            const child = $('detailContent').querySelector(`[data-parent="${el.dataset.node}"]`)
+            if (child) child.hidden = !el.classList.contains('open')
+          }),
+        )
+      $('detailContent')
+        .querySelectorAll('[data-action]')
+        .forEach((el) => el.addEventListener('click', () => showAction(el.dataset.action, r)))
+    }
+    function showAction(action, r) {
+      let title = '',
+        value = ''
+      if (action === 'source-query') {
+        title = 'Query string source'
+        value = Object.entries(r.query || {})
+          .map(([k, v]) => `${k}=${v}`)
+          .join('&')
+      }
+      if (action === 'source-payload') {
+        title = 'Request payload source'
+        value = JSON.stringify(r.payload, null, 2)
+      }
+      if (action === 'url') {
+        title = 'URL-encoded'
+        value = Object.entries(r.query || {})
+          .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v))
+          .join('&')
+      }
+      $('modalTitle').textContent = title
+      $('modalText').textContent = value
+      $('modal').classList.add('show')
+    }
+    $('filterInput').addEventListener('input', renderRows)
+    $('invert').addEventListener('change', renderRows)
+    $('modalClose').addEventListener('click', () => $('modal').classList.remove('show'))
+    $('modal').addEventListener('click', (e) => {
+      if (e.target === $('modal')) $('modal').classList.remove('show')
+    })
+    $('closeDetail').addEventListener('click', () => {
+      if (innerWidth <= 760) {
+        $('detailPane').classList.remove('detail-open')
+        $('listPane').classList.remove('detail-open')
+      }
+    })
+    $('requestRows').addEventListener('click', (e) => {
+      if (innerWidth <= 760 && e.target.closest('tr')) {
+        $('detailPane').classList.add('detail-open')
+        $('listPane').classList.add('detail-open')
+      }
+    })
+    renderFilters()
+    renderRows()
+    renderDetail()
+  </script>
+</body>
+
+</html>

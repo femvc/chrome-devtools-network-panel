@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Network Inspector</title>
+    <link rel="stylesheet" href="network.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <div class="toolbar">
+        <label class="filter-wrap" title="Filter requests">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M2 3h12L9.2 8.4v4L6.8 14V8.4L2 3Z" />
+          </svg>
+          <input id="filterInput" type="text" placeholder="Filter" autocomplete="off" />
+        </label>
+        <label class="invert"><input type="checkbox" id="invert" /> Invert</label>
+      </div>
+      <div class="filters" id="filters">
+        <button class="chip active" data-type="All">All</button>
+        <div class="filter-divider"></div>
+        <button class="chip" data-type="Fetch/XHR">Fetch/XHR</button>
+        <button class="chip" data-type="Doc">Doc</button>
+        <button class="chip" data-type="CSS">CSS</button>
+        <button class="chip" data-type="JS">JS</button>
+        <button class="chip" data-type="Font">Font</button>
+        <button class="chip" data-type="Img">Img</button>
+        <button class="chip" data-type="Media">Media</button>
+        <button class="chip" data-type="Manifest">Manifest</button>
+        <button class="chip" data-type="Socket">Socket</button>
+        <button class="chip" data-type="Wasm">Wasm</button>
+        <button class="chip" data-type="Other">Other</button>
+      </div>
+      <div class="workspace">
+        <section class="request-pane" id="requestPane">
+          <div class="table-scroll">
+            <table>
+              <colgroup>
+                <col style="width: 23%" />
+                <col style="width: 16%" />
+                <col style="width: 12%" />
+                <col style="width: 27%" />
+                <col style="width: 10%" />
+                <col style="width: 12%" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Path</th>
+                  <th>Status</th>
+                  <th>Type</th>
+                  <th>Size</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="requestRows"></tbody>
+            </table>
+            <div class="empty hidden" id="emptyState">No requests match the current filter</div>
+          </div>
+        </section>
+        <section class="detail-pane" id="detailPane">
+          <div class="detail-head">
+            <button class="close-detail" id="closeDetail" title="Close details">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6.062 15L5 13.938L8.938 10L5 6.062L6.062 5L10 8.938L13.938 5L15 6.062L11.062 10L15 13.938L13.938 15L10 11.062L6.062 15Z" fill="black"/>
+              </svg>
+            </button>
+            <button class="tab" data-tab="Headers">Headers</button>
+            <button class="tab active" data-tab="Payload">Payload</button>
+            <button class="tab" data-tab="Preview">Preview</button>
+            <button class="tab" data-tab="Response">Response</button>
+            <button class="tab" data-tab="Initiator">Initiator</button>
+            <button class="tab" data-tab="Timing">Timing</button>
+          </div>
+          <div class="detail-scroll">
+            <div class="detail-content" id="detailContent"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <script>
+      const requests = [
+        {
+          name: 'manifest.json',
+          path: '/_/BardChatUi/manifest.json',
+          status: '(blocked:csp)',
+          type: '',
+          size: '0.0 kB',
+          time: '0 ms',
+          kind: 'Manifest',
+          error: true,
+        },
+        {
+          name: 'cspreport',
+          path: '/_/BardChatUi/cspreport',
+          status: '204',
+          type: 'text/html',
+          size: '0.0 kB',
+          time: '95 ms',
+          kind: 'Other',
+        },
+        {
+          name: 'file-attachment-B5OYnBEW.js',
+          path: '/assets/file-attachment-B5OYnBEW.js',
+          status: '200',
+          type: 'script',
+          size: '4.4 kB',
+          time: '43 ms',
+          kind: 'JS',
+        },
+        {
+          name: 'UsageMeter-dhxuhZgm.css',
+          path: '/assets/UsageMeter-dhxuhZgm.css',
+          status: '200',
+          type: 'stylesheet',
+          size: '2.6 kB',
+          time: '41 ms',
+          kind: 'CSS',
+        },
+        {
+          name: 'ComposerProviders-BloHy50...',
+          path: '/assets/ComposerProviders-BloHy50.css',
+          status: '200',
+          type: 'stylesheet',
+          size: '3.3 kB',
+          time: '40 ms',
+          kind: 'CSS',
+        },
+        {
+          name: 'NewChatOptions-D1TXvkM....css',
+          path: '/assets/NewChatOptions-D1TXvkM.css',
+          status: '200',
+          type: 'stylesheet',
+          size: '2.6 kB',
+          time: '41 ms',
+          kind: 'CSS',
+        },
+        {
+          name: 'EmbeddedChat-DyO8v9xk.css',
+          path: '/assets/EmbeddedChat-DyO8v9xk.css',
+          status: '200',
+          type: 'stylesheet',
+          size: '3.9 kB',
+          time: '39 ms',
+          kind: 'CSS',
+        },
+        {
+          name: 'collect',
+          path: '/github/collect',
+          status: '204',
+          type: 'ping',
+          size: '0.5 kB',
+          time: '72 ms',
+          kind: 'Other',
+        },
+        {
+          name: 'm=nGS0Pc?wl=BardChatUi.OdN0XxKvxzQ...',
+          path: '/_/BardChatUi/data',
+          status: '200',
+          type: 'fetch',
+          size: '1.8 kB',
+          time: '118 ms',
+          kind: 'Fetch/XHR',
+        },
+        {
+          name: 'log?format=json&hasfast=true&authuser=0',
+          path: '/genai/log?format=json&hasfast=true',
+          status: '200',
+          type: 'fetch',
+          size: '0.8 kB',
+          time: '62 ms',
+          kind: 'Fetch/XHR',
+        },
+        {
+          name: 'log?format=json&hasfast=true&authuser=0',
+          path: '/genai/log?format=json&hasfast=true',
+          status: '200',
+          type: 'fetch',
+          size: '0.7 kB',
+          time: '57 ms',
+          kind: 'Fetch/XHR',
+        },
+        {
+          name: 'log?format=json&hasfast=true&authuser=0&...',
+          path: '/genai/log?format=json&hasfast=true',
+          status: '200',
+          type: 'fetch',
+          size: '0.9 kB',
+          time: '61 ms',
+          kind: 'Fetch/XHR',
+        },
+        {
+          name: 'channel?VER=8&gsessionid=PMAPqDFSBvC...',
+          path: '/channel?VER=8&gsessionid=...',
+          status: '200',
+          type: 'websocket',
+          size: '0.0 kB',
+          time: 'Pending',
+          kind: 'Socket',
+        },
+        {
+          name: 'refreshCreds?key=AIzaSyBWW50ghQ5qHpM...',
+          path: '/refreshCreds?key=...',
+          status: '200',
+          type: 'fetch',
+          size: '0.4 kB',
+          time: '84 ms',
+          kind: 'Fetch/XHR',
+        },
+        {
+          name: 'log?format=json&hasfast=true&authuser=0',
+          path: '/genai/log?format=json&hasfast=true',
+          status: '200',
+          type: 'fetch',
+          size: '0.6 kB',
+          time: '59 ms',
+          kind: 'Fetch/XHR',
+        },
+      ]
+      let selected = 12,
+        activeType = 'All',
+        activeTab = 'Payload'
+      const payload = [
+        [
+          0,
+          'Array(6)',
+          'array',
+          [
+            [
+              0,
+              'Array(2)',
+              'array',
+              [
+                [0, '1', 'number'],
+                [1, '2719', 'number'],
+              ],
+            ],
+            [1, '2719', 'number'],
+            [
+              2,
+              'Array(12)',
+              'array',
+              [
+                [0, '1795913207488', 'number'],
+                [1, 'null', 'null'],
+                [2, 'null', 'null'],
+                [3, 'null', 'null'],
+                [4, 'null', 'null'],
+              ],
+            ],
+            [3, '1795913217489', 'number'],
+            [4, 'null', 'null'],
+            [5, 'null', 'null'],
+          ],
+        ],
+      ]
+      function icon(error) {
+        return error
+          ? '<span class="status-icon"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#e34b42"/><path d="m5 5 6 6m0-6-6 6" stroke="white" stroke-width="1.6"/></svg></span>'
+          : '<span class="status-icon" style="border:1.5px solid #665e57;border-radius:2px;width:12px;height:12px"></span>'
+      }
+      function renderRows() {
+        const q = document.getElementById('filterInput').value.toLowerCase(),
+          invert = document.getElementById('invert').checked
+        const rows = requests
+          .map((r, i) => ({ r, i }))
+          .filter(({ r }) => {
+            const typeOk = activeType === 'All' || r.kind === activeType
+            const textOk =
+              !q ||
+              [r.name, r.path, r.status, r.type, r.size, r.time].join(' ').toLowerCase().includes(q)
+            return invert ? !(typeOk && textOk) : typeOk && textOk
+          })
+        document.getElementById('requestRows').innerHTML = rows
+          .map(
+            ({ r, i }) => `
+ <tr data-index="${i}" class="${i === selected ? 'selected' : ''}">
+  <td><div class="name-cell">${icon(r.error)}<span class="${r.error ? 'status-error' : ''}">${r.name}</span></div></td>
+  <td title="${r.path}">${r.path}</td><td class="${r.error ? 'status-error' : r.status === '200' ? 'status-ok' : 'status-neutral'}">${r.status}</td>
+  <td>${r.type}</td><td class="right">${r.size}</td><td class="right">${r.time}</td>
+ </tr>`,
+          )
+          .join('')
+        document.getElementById('emptyState').classList.toggle('hidden', rows.length > 0)
+      }
+      function section(title, body, buttons = '') {
+        return `<section class="section"><div class="section-title"><span class="chevron">▾</span><span>${title}</span>${buttons}</div><div class="section-body">${body}</div></section>`
+      }
+      function treeNode(node) {
+        const [idx, val, type, children] = node
+        if (!children)
+          return `<div class="tree-row"><span class="tree-index">${idx}:</span>&nbsp;<span class="tree-${type}">${val}</span></div>`
+        const id = 'node-' + idx + '-' + Math.random().toString(36).slice(2, 7)
+        return `<div class="tree-row"><span class="tree-toggle" data-target="${id}">▸</span><span class="tree-index">${idx}:</span>&nbsp;<span class="tree-preview">${val}</span></div><div class="tree-children hidden" id="${id}">${children.map(treeNode).join('')}</div>`
+      }
+      function payloadView() {
+        const query = `<div class="params"><div class="param-key">format</div><div class="param-value">json</div><div class="param-key">hasfast</div><div class="param-value">true</div><div class="param-key">authuser</div><div class="param-value">0</div></div>`
+        const body = `<div class="payload-tree">${payload.map(treeNode).join('')}</div>`
+        return (
+          section(
+            'Query string parameters',
+            query,
+            '<button class="pill-button" data-action="source-query">View source</button><button class="pill-button" data-action="url-encoded">View URL-encoded</button>',
+          ) +
+          section(
+            'Request payload',
+            body,
+            '<button class="pill-button" data-action="source-payload">View source</button>',
+          )
+        )
+      }
+      function renderDetail() {
+        const r = requests[selected]
+        let html = ''
+        if (activeTab === 'Payload') html = payloadView()
+        else if (activeTab === 'Headers')
+          html =
+            section(
+              'General',
+              `<div class="info-grid"><div class="key">Request URL</div><div>https://example.com${r.path}</div><div class="key">Request Method</div><div>POST</div><div class="key">Status Code</div><div>${r.status}</div><div class="key">Remote Address</div><div>142.250.72.14:443</div><div class="key">Referrer Policy</div><div>strict-origin-when-cross-origin</div></div>`,
+            ) +
+            section(
+              'Response Headers',
+              `<div class="info-grid"><div class="key">content-type</div><div>application/json; charset=UTF-8</div><div class="key">cache-control</div><div>private, max-age=0</div></div>`,
+            ) +
+            section(
+              'Request Headers',
+              `<div class="info-grid"><div class="key">:method</div><div>POST</div><div class="key">:scheme</div><div>https</div><div class="key">accept</div><div>*/*</div></div>`,
+            )
+        else if (activeTab === 'Preview')
+          html = section(
+            'Preview',
+            `<pre class="code-view">[1, null, null, null, null, null, 2719, ...]</pre>`,
+          )
+        else if (activeTab === 'Response')
+          html = section(
+            'Response',
+            `<pre class="code-view">[1,null,null,null,null,null,2719,[1795913207488,null,null,null]]</pre>`,
+          )
+        else if (activeTab === 'Initiator')
+          html = section(
+            'Request initiator chain',
+            `<div class="info-grid"><div class="key">Initiator</div><div>script</div><div class="key">Frame</div><div>top</div><div class="key">Stack trace</div><div>app.bundle.js:1</div></div>`,
+          )
+        else
+          html = section(
+            'Timing',
+            `<div class="info-grid"><div class="key">Queueing</div><div>0.42 ms</div><div class="key">Stalled</div><div>1.18 ms</div><div class="key">Request sent</div><div>0.21 ms</div><div class="key">Waiting (TTFB)</div><div>52.30 ms</div><div class="key">Content download</div><div>5.14 ms</div></div><div class="timing-bar"><span></span></div>`,
+          )
+        document.getElementById('detailContent').innerHTML = html
+        document
+          .querySelectorAll('.tab')
+          .forEach((t) => t.classList.toggle('active', t.dataset.tab === activeTab))
+      }
+      document.getElementById('requestRows').addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-index]')
+        if (!tr) return
+        selected = Number(tr.dataset.index)
+        renderRows()
+        renderDetail()
+      })
+      document.getElementById('filters').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-type]')
+        if (!b) return
+        activeType = b.dataset.type
+        document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === b))
+        renderRows()
+      })
+      document.getElementById('filterInput').addEventListener('input', renderRows)
+      document.getElementById('invert').addEventListener('change', renderRows)
+      document.querySelector('.detail-head').addEventListener('click', (e) => {
+        const t = e.target.closest('.tab')
+        if (!t) return
+        activeTab = t.dataset.tab
+        renderDetail()
+      })
+      document.getElementById('closeDetail').addEventListener('click', () => {
+        const pane = document.getElementById('requestPane'),
+          detail = document.getElementById('detailPane')
+        if (detail.classList.contains('hidden')) {
+          detail.classList.remove('hidden')
+          pane.classList.remove('full')
+        } else {
+          detail.classList.add('hidden')
+          pane.classList.add('full')
+        }
+      })
+      document.getElementById('detailContent').addEventListener('click', (e) => {
+        const toggle = e.target.closest('.tree-toggle')
+        if (toggle) {
+          const el = document.getElementById(toggle.dataset.target)
+          el.classList.toggle('hidden')
+          toggle.textContent = el.classList.contains('hidden') ? '▸' : '▾'
+          return
+        }
+        const action = e.target.closest('[data-action]')?.dataset.action
+        if (!action) return
+        let text = ''
+        if (action === 'source-query') text = 'format=json&hasfast=true&authuser=0'
+        if (action === 'url-encoded') text = 'format%3Djson%26hasfast%3Dtrue%26authuser%3D0'
+        if (action === 'source-payload')
+          text =
+            '[[1,null,null,null,null,null,2719,[1795913207488,null,null,null]],2719,[[1795913207488,null,null,null]],1795913217489,null,null]'
+        document
+          .getElementById('detailContent')
+          .insertAdjacentHTML('beforeend', `<pre class="code-view">${text}</pre>`)
+      })
+      document.getElementById('detailContent').addEventListener('click', (e) => {
+        const head = e.target.closest('.section-title')
+        if (!head || e.target.closest('button')) return
+        head.parentElement.classList.toggle('collapsed')
+      })
+      renderRows()
+      renderDetail()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+/*
+ * Copyright 2021 The Chromium Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file.
+ */
+
+@scope to (devtools-widget > *) {
+  :scope {
+    padding: var(--sys-size-2) var(--sys-size-4);
+    overflow: auto;
+  }
+
+  .json-view-tree {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
