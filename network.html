@@ -51,10 +51,10 @@
             <table>
               <colgroup>
                 <col style="width: 23%" />
-                <col style="width: 16%" />
-                <col style="width: 12%" />
-                <col style="width: 27%" />
+                <col style="width: 29%" />
                 <col style="width: 10%" />
+                <col style="width: 14%" />
+                <col style="width: 12%" />
                 <col style="width: 12%" />
               </colgroup>
               <thead>
@@ -463,6 +463,7 @@
           this.activeProjectId = ''
           this.requestVersion = 0
           this.seenRequestKeys = new Set()
+          this.restoreProjectId()
           this.table = new RequestTable({
             requests,
             onSelect: (index) => this.selectRequest(index),
@@ -492,6 +493,7 @@
             event.preventDefault()
             this.loadProject()
           })
+          this.projectIdInput.addEventListener('input', () => this.saveProjectId())
           this.autoFlushInput.addEventListener('change', () => {
             if (!this.autoFlushInput.checked) {
               this.stopAutoFlush()
@@ -538,6 +540,22 @@
             throw new Error('Unexpected response format: expected result.items')
           }
           return items.map((item) => this.toRequest(item)).sort((a, b) => a.timestamp - b.timestamp)
+        }
+
+        restoreProjectId() {
+          try {
+            this.projectIdInput.value = localStorage.getItem('network-project-id') || ''
+          } catch (error) {
+            // Keep the input empty when storage is unavailable.
+          }
+        }
+
+        saveProjectId() {
+          try {
+            localStorage.setItem('network-project-id', this.projectIdInput.value.trim())
+          } catch (error) {
+            // Project loading still works for this session when storage is unavailable.
+          }
         }
 
         toRequest(item) {
