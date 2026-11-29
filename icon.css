@@ -426,24 +426,74 @@
 
 .app-icon[name="file-document"] {
     color: var(--icon-file-document);
-    --icon-url: url("./Images/file-document.svg")
+    --icon-url: url(./Images/file-document.svg);
+}
+
+.app-icon[name="file-fetch-xhr"] {
+    color: var(--icon-file-fetch-xhr);
+    --icon-url: url(./Images/file-fetch-xhr.svg);
 }
 
 .app-icon[name="file-font"] {
     color: var(--icon-file-font);
+    --icon-url: url(./Images/file-font.svg);
 }
 
-.app-icon[name="file-script"] {
+.app-icon[name="file-generic"] {
+    color: var(--icon-file-generic);
+    --icon-url: url(./Images/file-generic.svg);
+}
+
+.app-icon[name="file-image"] {
+    color: var(--icon-file-image);
+    --icon-url: url(./Images/file-image.svg);
+}
+
+.app-icon[name="file-json"] {
     color: var(--icon-file-script);
+    --icon-url: url(./Images/file-json.svg);
 }
 
-.app-icon[name="file-stylesheet"] {
-    color: var(--icon-file-styles);
+.app-icon[name="file-manifest"] {
+    color: var(--icon-file-manifest);
+    --icon-url: url(./Images/file-manifest.svg);
 }
 
 .app-icon[name="file-media"] {
     color: var(--icon-file-media);
+    --icon-url: url(./Images/file-media.svg);
 }
+
+.app-icon[name="file-script"] {
+    color: var(--icon-file-script);
+    --icon-url: url(./Images/file-script.svg);
+}
+
+.app-icon[name="file-snippet"] {
+    color: var(--icon-file-snippet);
+    --icon-url: url(./Images/file-snippet.svg);
+}
+
+.app-icon[name="file-stylesheet"] {
+    color: var(--icon-file-styles);
+    --icon-url: url(./Images/file-stylesheet.svg);
+}
+
+.app-icon[name="file-wasm"] {
+    color: var(--icon-file-wasm);
+    --icon-url: url(./Images/file-wasm.svg);
+}
+
+.app-icon[name="file-websocket"] {
+    color: var(--icon-file-websocket);
+    --icon-url: url(./Images/file-websocket.svg);
+}
+
+.app-icon[name="file-ping"] {
+    color: #2196F3;
+    --icon-url: url(./Images/file-ping.svg);
+}
+
 
 .app-icon[name="triangle-up"],
 .app-icon[name="triangle-down"],

@@ -74,26 +74,37 @@
 
 :host([name="file-document"]) {
   color: var(--icon-file-document);
+  --icon-url: url("./Images/file-document.svg");
 }
 
 :host([name="file-font"]) {
   color: var(--icon-file-font);
+  --icon-url: url("./Images/file-font.svg");
 }
 
 :host([name="file-script"]) {
   color: var(--icon-file-script);
+  --icon-url: url("./Images/file-script.svg");
 }
 
 :host([name="file-stylesheet"]) {
   color: var(--icon-file-styles);
+  --icon-url: url("./Images/file-stylesheet.svg");
 }
 
 :host([name="file-media"]) {
   color: var(--icon-file-media);
+  --icon-url: url("./Images/file-media.svg");
 }
 
 :host([name="file-json"]) {
   color: var(--icon-file-script);
+  --icon-url: url("./Images/file-script.svg");
+}
+
+:host([name="file-generic"]) {
+  color: var(--icon-file-generic);
+  --icon-url: url("./Images/file-generic.svg");
 }
 
 :host([name="triangle-up"]),

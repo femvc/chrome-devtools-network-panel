@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="icon.css" />
     <link rel="stylesheet" href="application_tokens.css" />
     <link rel="stylesheet" href="./design_system_tokens.css" />
-    <link rel="stylesheet" href="./ui/kit/icons/icon.css" />
   </head>
 
   <body>
@@ -94,7 +93,18 @@
           size: '0.0 kB',
           time: '0 ms',
           kind: 'Manifest',
+          fileType: 'file-manifest',
           error: true,
+        },
+        {
+          name: 'manifest.json',
+          path: '/_/BardChatUi/manifest.json',
+          status: '(blocked:csp)',
+          type: '',
+          size: '0.0 kB',
+          time: '0 ms',
+          kind: 'Manifest',
+          fileType: 'file-manifest',
         },
         {
           name: 'cspreport',
@@ -104,6 +114,7 @@
           size: '0.0 kB',
           time: '95 ms',
           kind: 'Other',
+          fileType: 'file-document',
         },
         {
           name: 'file-attachment-B5OYnBEW.js',
@@ -113,6 +124,7 @@
           size: '4.4 kB',
           time: '43 ms',
           kind: 'JS',
+          fileType: 'file-script',
         },
         {
           name: 'UsageMeter-dhxuhZgm.css',
@@ -122,6 +134,7 @@
           size: '2.6 kB',
           time: '41 ms',
           kind: 'CSS',
+          fileType: 'file-stylesheet',
         },
         {
           name: 'ComposerProviders-BloHy50...',
@@ -131,6 +144,7 @@
           size: '3.3 kB',
           time: '40 ms',
           kind: 'CSS',
+          fileType: 'file-stylesheet',
         },
         {
           name: 'NewChatOptions-D1TXvkM....css',
@@ -140,6 +154,7 @@
           size: '2.6 kB',
           time: '41 ms',
           kind: 'CSS',
+          fileType: 'file-stylesheet',
         },
         {
           name: 'EmbeddedChat-DyO8v9xk.css',
@@ -149,6 +164,7 @@
           size: '3.9 kB',
           time: '39 ms',
           kind: 'CSS',
+          fileType: 'file-stylesheet',
         },
         {
           name: 'collect',
@@ -158,6 +174,7 @@
           size: '0.5 kB',
           time: '72 ms',
           kind: 'Other',
+          fileType: 'file-ping',
         },
         {
           name: 'm=nGS0Pc?wl=BardChatUi.OdN0XxKvxzQ...',
@@ -167,6 +184,7 @@
           size: '1.8 kB',
           time: '118 ms',
           kind: 'Fetch/XHR',
+          fileType: 'file-json',
         },
         {
           name: 'log?format=json&hasfast=true&authuser=0',
@@ -176,6 +194,7 @@
           size: '0.8 kB',
           time: '62 ms',
           kind: 'Fetch/XHR',
+          fileType: 'file-json',
         },
         {
           name: 'log?format=json&hasfast=true&authuser=0',
@@ -185,6 +204,7 @@
           size: '0.7 kB',
           time: '57 ms',
           kind: 'Fetch/XHR',
+          fileType: 'file-json',
         },
         {
           name: 'log?format=json&hasfast=true&authuser=0&...',
@@ -193,7 +213,8 @@
           type: 'fetch',
           size: '0.9 kB',
           time: '61 ms',
-          kind: 'Fetch/XHR',
+          kind: 'wasm',
+          fileType: 'file-wasm',
         },
         {
           name: 'channel?VER=8&gsessionid=PMAPqDFSBvC...',
@@ -203,6 +224,7 @@
           size: '0.0 kB',
           time: 'Pending',
           kind: 'Socket',
+          fileType: 'file-websocket',
         },
         {
           name: 'refreshCreds?key=AIzaSyBWW50ghQ5qHpM...',
@@ -212,6 +234,7 @@
           size: '0.4 kB',
           time: '84 ms',
           kind: 'Fetch/XHR',
+          fileType: 'file-json',
         },
         {
           name: 'log?format=json&hasfast=true&authuser=0',
@@ -221,6 +244,17 @@
           size: '0.6 kB',
           time: '59 ms',
           kind: 'Fetch/XHR',
+          fileType: 'file-json',
+        },
+        {
+          name: 'log?format=json&hasfast=true&authuser=0',
+          path: '/genai/log?format=json&hasfast=true',
+          status: '200',
+          type: 'image',
+          size: '0.6 kB',
+          time: '59 ms',
+          kind: 'image',
+          fileType: 'file-image',
         },
       ]
       let selected = 12,
@@ -284,7 +318,7 @@
               if (r.error) {
                 namecell = `<span class="status-error">${icon(r.error)}${r.name}</span>`
               } else {
-                namecell = `<i class="app-icon" name="file-document"><span></span></i><span>${r.name}</span>`
+                namecell = `<i class="app-icon" name="${r.fileType}"><span></span></i><span>${r.name}</span>`
               }
               return `
                 <tr data-index="${i}" class="${i === selected ? 'selected' : ''}">
