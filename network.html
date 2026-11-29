@@ -63,6 +63,7 @@
             <div class="empty hidden" id="emptyState">No requests match the current filter</div>
           </div>
         </section>
+        <div class="resize-handle" id="resizeHandle" role="separator" aria-label="Resize request and details panels" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="70" tabindex="0"></div>
         <section class="detail-pane" id="detailPane">
           <div class="detail-head">
             <button class="close-detail" id="closeDetail" title="Close details">
@@ -493,6 +494,8 @@
           this.activeType = 'All'
           this.requestPane = document.getElementById('requestPane')
           this.detailPane = document.getElementById('detailPane')
+          this.workspace = document.querySelector('.workspace')
+          this.resizeHandle = document.getElementById('resizeHandle')
           this.filterInput = document.getElementById('filterInput')
           this.invertInput = document.getElementById('invert')
           this.filters = document.getElementById('filters')
@@ -532,10 +535,65 @@
           })
           this.filterInput.addEventListener('input', () => this.renderTable())
           this.invertInput.addEventListener('change', () => this.renderTable())
+          this.restoreRequestPaneWidth()
+          this.resizeHandle.addEventListener('pointerdown', (event) => this.startResize(event))
+          this.resizeHandle.addEventListener('keydown', (event) => this.resizeWithKeyboard(event))
           document.getElementById('closeDetail').addEventListener('click', () => {
             const isHidden = this.detailPane.classList.toggle('hidden')
             this.requestPane.classList.toggle('full', isHidden)
+            this.workspace.classList.toggle('detail-hidden', isHidden)
           })
+        }
+
+        restoreRequestPaneWidth() {
+          try {
+            const savedWidth = Number(localStorage.getItem('network-request-pane-width'))
+            if (savedWidth >= 25 && savedWidth <= 70) {
+              this.workspace.style.setProperty('--request-pane-width', `${savedWidth}%`)
+            }
+          } catch (error) {
+            // Keep the default width when storage is unavailable.
+          }
+        }
+
+        setRequestPaneWidth(clientX) {
+          const bounds = this.workspace.getBoundingClientRect()
+          const minWidth = Math.min(250, bounds.width * 0.25)
+          const maxWidth = Math.min(bounds.width * 0.7, bounds.width - minWidth - this.resizeHandle.offsetWidth)
+          const width = Math.min(maxWidth, Math.max(minWidth, clientX - bounds.left))
+          const percentage = (width / bounds.width) * 100
+          this.workspace.style.setProperty('--request-pane-width', `${percentage}%`)
+          this.resizeHandle.setAttribute('aria-valuenow', String(Math.round(percentage)))
+          try {
+            localStorage.setItem('network-request-pane-width', String(percentage))
+          } catch (error) {
+            // Resizing still works for this session when storage is unavailable.
+          }
+        }
+
+        startResize(event) {
+          if (window.matchMedia('(max-width: 650px)').matches) return
+          event.preventDefault()
+          this.resizeHandle.setPointerCapture(event.pointerId)
+          this.setRequestPaneWidth(event.clientX)
+          this.resizeHandle.addEventListener('pointermove', this.handlePointerMove)
+          this.resizeHandle.addEventListener('pointerup', this.handlePointerUp, { once: true })
+          this.resizeHandle.addEventListener('pointercancel', this.handlePointerUp, { once: true })
+        }
+
+        handlePointerMove = (event) => this.setRequestPaneWidth(event.clientX)
+
+        handlePointerUp = () => {
+          this.resizeHandle.removeEventListener('pointermove', this.handlePointerMove)
+        }
+
+        resizeWithKeyboard(event) {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          event.preventDefault()
+          const bounds = this.workspace.getBoundingClientRect()
+          const currentWidth = this.requestPane.getBoundingClientRect().width
+          const delta = event.key === 'ArrowRight' ? 20 : -20
+          this.setRequestPaneWidth(bounds.left + currentWidth + delta)
         }
 
         renderTable() {

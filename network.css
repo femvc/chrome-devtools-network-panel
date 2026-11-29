@@ -144,21 +144,47 @@
         flex: 1;
         min-height: 0;
         overflow: hidden;
+        --request-pane-width: 34%;
       }
 
       .request-pane {
-        width: 34%;
-        min-width: 250px;
-        max-width: 70%;
+        flex: 0 0 var(--request-pane-width);
+        width: auto;
+        min-width: 0;
+        max-width: none;
         display: flex;
         flex-direction: column;
         min-height: 0;
-        border-right: 1px solid var(--line);
       }
 
       .request-pane.full {
-        width: 100%;
-        max-width: none;
+        flex-basis: 100%;
+      }
+
+      .resize-handle {
+        flex: 0 0 6px;
+        position: relative;
+        cursor: col-resize;
+        touch-action: none;
+        background: transparent;
+        z-index: 1;
+        margin-left: -3px;
+        margin-right: -3px;
+      }
+
+      .resize-handle::after {
+        content: '';
+        position: absolute;
+        inset: 0 -3px;
+      }
+
+      .resize-handle:hover,
+      .resize-handle:focus-visible {
+        outline: none;
+      }
+
+      .workspace.detail-hidden .resize-handle {
+        display: none;
       }
 
       .table-scroll {
@@ -176,11 +202,11 @@
         position: sticky;
         top: 0;
         z-index: 2;
-        background: #fff7f1;
+        background: #f9f3f3;
       }
 
       th {
-        height: 27px;
+        height: 29.5px;
         text-align: left;
         font-weight: 400;
         padding: 4px 6px;
@@ -268,6 +294,7 @@
         flex-direction: column;
         background: #fff;
         min-height: 0;
+        border-left: 1px solid #ffd2ad;
       }
 
       .detail-head {
@@ -275,7 +302,7 @@
         display: flex;
         align-items: stretch;
         gap: 0;
-        background: #fffaf7;
+        background: #f1e7e1;
         border-bottom: 1px solid var(--line);
       }
 
@@ -501,11 +528,15 @@
         }
 
         .request-pane {
+          flex: 0 0 45%;
           width: 100%;
           max-width: none;
           max-height: 45%;
-          border-right: 0;
           border-bottom: 1px solid var(--line);
+        }
+
+        .resize-handle {
+          display: none;
         }
 
         .detail-pane {
