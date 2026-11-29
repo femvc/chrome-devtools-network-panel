@@ -257,9 +257,6 @@
           fileType: 'file-image',
         },
       ]
-      let selected = 12,
-        activeType = 'All',
-        activeTab = 'Payload'
       const payload = [
         [
           0,
@@ -294,172 +291,239 @@
           ],
         ],
       ]
-      function icon(error) {
-        return error
-          ? '<span class="status-icon"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#e34b42"/><path d="m5 5 6 6m0-6-6 6" stroke="white" stroke-width="1.6"/></svg></span>'
-          : '<span class="status-icon" style="border:1.5px solid #665e57;border-radius:2px;width:12px;height:12px"></span>'
-      }
-      function renderRows() {
-        const q = document.getElementById('filterInput').value.toLowerCase(),
-          invert = document.getElementById('invert').checked
-        const rows = requests
-          .map((r, i) => ({ r, i }))
-          .filter(({ r }) => {
-            const typeOk = activeType === 'All' || r.kind === activeType
-            const textOk =
-              !q ||
-              [r.name, r.path, r.status, r.type, r.size, r.time].join(' ').toLowerCase().includes(q)
-            return invert ? !(typeOk && textOk) : typeOk && textOk
+      class RequestTable {
+        constructor({ requests, onSelect }) {
+          this.requests = requests
+          this.onSelect = onSelect
+          this.rows = document.getElementById('requestRows')
+          this.emptyState = document.getElementById('emptyState')
+        }
+
+        render({ query = '', invert = false, type = 'All', selectedIndex = -1 }) {
+          const normalizedQuery = query.toLowerCase()
+          const visibleRequests = this.requests
+            .map((request, index) => ({ request, index }))
+            .filter(({ request }) => {
+              const matchesType = type === 'All' || request.kind === type
+              const matchesQuery =
+                !normalizedQuery ||
+                [request.name, request.path, request.status, request.type, request.size, request.time]
+                  .join(' ')
+                  .toLowerCase()
+                  .includes(normalizedQuery)
+              return invert ? !(matchesType && matchesQuery) : matchesType && matchesQuery
+            })
+
+          this.rows.innerHTML = visibleRequests
+            .map(({ request, index }) => this.renderRow(request, index, selectedIndex))
+            .join('')
+          this.emptyState.classList.toggle('hidden', visibleRequests.length > 0)
+        }
+
+        renderRow(request, index, selectedIndex) {
+          const nameCell = request.error
+            ? `<span class="status-error">${this.renderStatusIcon()}${request.name}</span>`
+            : `<i class="app-icon" name="${request.fileType || 'file-document'}"><span></span></i><span>${request.name}</span>`
+          const statusClass = request.error
+            ? 'status-error'
+            : request.status === '200'
+              ? 'status-ok'
+              : 'status-neutral'
+
+          return `<tr data-index="${index}" class="${index === selectedIndex ? 'selected' : ''}">
+            <td><div class="name-cell">${nameCell}</div></td>
+            <td title="${request.path}">${request.path}</td>
+            <td class="${statusClass}">${request.status}</td>
+            <td>${request.type}</td><td class="right">${request.size}</td><td class="right">${request.time}</td>
+          </tr>`
+        }
+
+        renderStatusIcon() {
+          return '<span class="status-icon"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#e34b42"/><path d="m5 5 6 6m0-6-6 6" stroke="white" stroke-width="1.6"/></svg></span>'
+        }
+
+        bindEvents() {
+          this.rows.addEventListener('click', (event) => {
+            const row = event.target.closest('tr[data-index]')
+            if (row) this.onSelect(Number(row.dataset.index))
           })
-        document.getElementById('requestRows').innerHTML = rows
-          .map(
-            ({ r, i }) => {
-              let namecell = ''
-              if (r.error) {
-                namecell = `<span class="status-error">${icon(r.error)}${r.name}</span>`
-              } else {
-                namecell = `<i class="app-icon" name="${r.fileType}"><span></span></i><span>${r.name}</span>`
-              }
-              return `
-                <tr data-index="${i}" class="${i === selected ? 'selected' : ''}">
-                  <td><div class="name-cell">${namecell}</div></td>
-                  <td title="${r.path}">${r.path}</td><td class="${r.error ? 'status-error' : r.status === '200' ? 'status-ok' : 'status-neutral'}">${r.status}</td>
-                  <td>${r.type}</td><td class="right">${r.size}</td><td class="right">${r.time}</td>
-                </tr>`
-            },
-          )
-          .join('')
-        document.getElementById('emptyState').classList.toggle('hidden', rows.length > 0)
+        }
       }
-      function section(title, body, buttons = '') {
-        return `<section class="section"><div class="section-title"><span class="chevron">▾</span><span>${title}</span>${buttons}</div><div class="section-body">${body}</div></section>`
-      }
-      function treeNode(node) {
-        const [idx, val, type, children] = node
-        if (!children)
-          return `<div class="tree-row"><span class="tree-index">${idx}:</span>&nbsp;<span class="tree-${type}">${val}</span></div>`
-        const id = 'node-' + idx + '-' + Math.random().toString(36).slice(2, 7)
-        return `<div class="tree-row"><span class="tree-toggle" data-target="${id}">▸</span><span class="tree-index">${idx}:</span>&nbsp;<span class="tree-preview">${val}</span></div><div class="tree-children hidden" id="${id}">${children.map(treeNode).join('')}</div>`
-      }
-      function payloadView() {
-        const query = `<div class="params"><div class="param-key">format</div><div class="param-value">json</div><div class="param-key">hasfast</div><div class="param-value">true</div><div class="param-key">authuser</div><div class="param-value">0</div></div>`
-        const body = `<div class="payload-tree">${payload.map(treeNode).join('')}</div>`
-        return (
-          section(
+
+      class RequestDetails {
+        constructor({ requests, payload }) {
+          this.requests = requests
+          this.payload = payload
+          this.selectedIndex = 12
+          this.activeTab = 'Payload'
+          this.content = document.getElementById('detailContent')
+          this.tabBar = document.querySelector('.detail-head')
+          this.bindEvents()
+        }
+
+        select(index) {
+          this.selectedIndex = index
+          this.render()
+        }
+
+        section(title, body, buttons = '') {
+          return `<section class="section"><div class="section-title"><span class="chevron">▾</span><span>${title}</span>${buttons}</div><div class="section-body">${body}</div></section>`
+        }
+
+        renderTreeNode(node) {
+          const [index, value, type, children] = node
+          if (!children)
+            return `<div class="tree-row"><span class="tree-index">${index}:</span>&nbsp;<span class="tree-${type}">${value}</span></div>`
+          const id = `node-${index}-${Math.random().toString(36).slice(2, 7)}`
+          return `<div class="tree-row"><span class="tree-toggle" data-target="${id}">▸</span><span class="tree-index">${index}:</span>&nbsp;<span class="tree-preview">${value}</span></div><div class="tree-children hidden" id="${id}">${children.map((child) => this.renderTreeNode(child)).join('')}</div>`
+        }
+
+        renderPayload() {
+          const query = '<div class="params"><div class="param-key">format</div><div class="param-value">json</div><div class="param-key">hasfast</div><div class="param-value">true</div><div class="param-key">authuser</div><div class="param-value">0</div></div>'
+          const body = `<div class="payload-tree">${this.payload.map((node) => this.renderTreeNode(node)).join('')}</div>`
+          return this.section(
             'Query string parameters',
             query,
             '<button class="pill-button" data-action="source-query">View source</button><button class="pill-button" data-action="url-encoded">View URL-encoded</button>',
-          ) +
-          section(
+          ) + this.section(
             'Request payload',
             body,
             '<button class="pill-button" data-action="source-payload">View source</button>',
           )
-        )
-      }
-      function renderDetail() {
-        const r = requests[selected]
-        let html = ''
-        if (activeTab === 'Payload') html = payloadView()
-        else if (activeTab === 'Headers')
-          html =
-            section(
+        }
+
+        renderTab() {
+          const request = this.requests[this.selectedIndex]
+          if (this.activeTab === 'Payload') return this.renderPayload()
+          if (this.activeTab === 'Headers') {
+            return this.section(
               'General',
-              `<div class="info-grid"><div class="key">Request URL</div><div>https://example.com${r.path}</div><div class="key">Request Method</div><div>POST</div><div class="key">Status Code</div><div>${r.status}</div><div class="key">Remote Address</div><div>142.250.72.14:443</div><div class="key">Referrer Policy</div><div>strict-origin-when-cross-origin</div></div>`,
-            ) +
-            section(
+              `<div class="info-grid"><div class="key">Request URL</div><div>https://example.com${request.path}</div><div class="key">Request Method</div><div>POST</div><div class="key">Status Code</div><div>${request.status}</div><div class="key">Remote Address</div><div>142.250.72.14:443</div><div class="key">Referrer Policy</div><div>strict-origin-when-cross-origin</div></div>`,
+            ) + this.section(
               'Response Headers',
-              `<div class="info-grid"><div class="key">content-type</div><div>application/json; charset=UTF-8</div><div class="key">cache-control</div><div>private, max-age=0</div></div>`,
-            ) +
-            section(
+              '<div class="info-grid"><div class="key">content-type</div><div>application/json; charset=UTF-8</div><div class="key">cache-control</div><div>private, max-age=0</div></div>',
+            ) + this.section(
               'Request Headers',
-              `<div class="info-grid"><div class="key">:method</div><div>POST</div><div class="key">:scheme</div><div>https</div><div class="key">accept</div><div>*/*</div></div>`,
+              '<div class="info-grid"><div class="key">:method</div><div>POST</div><div class="key">:scheme</div><div>https</div><div class="key">accept</div><div>*/*</div></div>',
             )
-        else if (activeTab === 'Preview')
-          html = section(
-            'Preview',
-            `<pre class="code-view">[1, null, null, null, null, null, 2719, ...]</pre>`,
-          )
-        else if (activeTab === 'Response')
-          html = section(
-            'Response',
-            `<pre class="code-view">[1,null,null,null,null,null,2719,[1795913207488,null,null,null]]</pre>`,
-          )
-        else if (activeTab === 'Initiator')
-          html = section(
-            'Request initiator chain',
-            `<div class="info-grid"><div class="key">Initiator</div><div>script</div><div class="key">Frame</div><div>top</div><div class="key">Stack trace</div><div>app.bundle.js:1</div></div>`,
-          )
-        else
-          html = section(
-            'Timing',
-            `<div class="info-grid"><div class="key">Queueing</div><div>0.42 ms</div><div class="key">Stalled</div><div>1.18 ms</div><div class="key">Request sent</div><div>0.21 ms</div><div class="key">Waiting (TTFB)</div><div>52.30 ms</div><div class="key">Content download</div><div>5.14 ms</div></div><div class="timing-bar"><span></span></div>`,
-          )
-        document.getElementById('detailContent').innerHTML = html
-        document
-          .querySelectorAll('.tab')
-          .forEach((t) => t.classList.toggle('active', t.dataset.tab === activeTab))
+          }
+          if (this.activeTab === 'Preview')
+            return this.section('Preview', '<pre class="code-view">[1, null, null, null, null, null, 2719, ...]</pre>')
+          if (this.activeTab === 'Response')
+            return this.section('Response', '<pre class="code-view">[1,null,null,null,null,null,2719,[1795913207488,null,null,null]]</pre>')
+          if (this.activeTab === 'Initiator')
+            return this.section('Request initiator chain', '<div class="info-grid"><div class="key">Initiator</div><div>script</div><div class="key">Frame</div><div>top</div><div class="key">Stack trace</div><div>app.bundle.js:1</div></div>')
+          return this.section('Timing', '<div class="info-grid"><div class="key">Queueing</div><div>0.42 ms</div><div class="key">Stalled</div><div>1.18 ms</div><div class="key">Request sent</div><div>0.21 ms</div><div class="key">Waiting (TTFB)</div><div>52.30 ms</div><div class="key">Content download</div><div>5.14 ms</div></div><div class="timing-bar"><span></span></div>')
+        }
+
+        render() {
+          this.content.innerHTML = this.renderTab()
+          this.tabBar.querySelectorAll('.tab').forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.tab === this.activeTab)
+          })
+        }
+
+        handleContentClick(event) {
+          const toggle = event.target.closest('.tree-toggle')
+          if (toggle) {
+            const children = document.getElementById(toggle.dataset.target)
+            children.classList.toggle('hidden')
+            toggle.textContent = children.classList.contains('hidden') ? '▸' : '▾'
+            return
+          }
+
+          const action = event.target.closest('[data-action]')?.dataset.action
+          if (action) {
+            const sources = {
+              'source-query': 'format=json&hasfast=true&authuser=0',
+              'url-encoded': 'format%3Djson%26hasfast%3Dtrue%26authuser%3D0',
+              'source-payload': '[[1,null,null,null,null,null,2719,[1795913207488,null,null,null]],2719,[[1795913207488,null,null,null]],1795913217489,null,null]',
+            }
+            this.content.insertAdjacentHTML('beforeend', `<pre class="code-view">${sources[action]}</pre>`)
+            return
+          }
+
+          const heading = event.target.closest('.section-title')
+          if (heading && !event.target.closest('button')) {
+            heading.parentElement.classList.toggle('collapsed')
+          }
+        }
+
+        bindEvents() {
+          this.tabBar.addEventListener('click', (event) => {
+            const tab = event.target.closest('.tab')
+            if (!tab) return
+            this.activeTab = tab.dataset.tab
+            this.render()
+          })
+          this.content.addEventListener('click', (event) => this.handleContentClick(event))
+        }
       }
-      document.getElementById('requestRows').addEventListener('click', (e) => {
-        const tr = e.target.closest('tr[data-index]')
-        if (!tr) return
-        selected = Number(tr.dataset.index)
-        renderRows()
-        renderDetail()
-      })
-      document.getElementById('filters').addEventListener('click', (e) => {
-        const b = e.target.closest('button[data-type]')
-        if (!b) return
-        activeType = b.dataset.type
-        document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === b))
-        renderRows()
-      })
-      document.getElementById('filterInput').addEventListener('input', renderRows)
-      document.getElementById('invert').addEventListener('change', renderRows)
-      document.querySelector('.detail-head').addEventListener('click', (e) => {
-        const t = e.target.closest('.tab')
-        if (!t) return
-        activeTab = t.dataset.tab
-        renderDetail()
-      })
-      document.getElementById('closeDetail').addEventListener('click', () => {
-        const pane = document.getElementById('requestPane'),
-          detail = document.getElementById('detailPane')
-        if (detail.classList.contains('hidden')) {
-          detail.classList.remove('hidden')
-          pane.classList.remove('full')
-        } else {
-          detail.classList.add('hidden')
-          pane.classList.add('full')
+
+      class NetworkPanel {
+        constructor({ requests, payload }) {
+          this.requests = requests
+          this.selectedIndex = 12
+          this.activeType = 'All'
+          this.requestPane = document.getElementById('requestPane')
+          this.detailPane = document.getElementById('detailPane')
+          this.filterInput = document.getElementById('filterInput')
+          this.invertInput = document.getElementById('invert')
+          this.filters = document.getElementById('filters')
+          this.table = new RequestTable({
+            requests,
+            onSelect: (index) => this.selectRequest(index),
+          })
+          this.details = new RequestDetails({ requests, payload })
+          this.bindEvents()
         }
-      })
-      document.getElementById('detailContent').addEventListener('click', (e) => {
-        const toggle = e.target.closest('.tree-toggle')
-        if (toggle) {
-          const el = document.getElementById(toggle.dataset.target)
-          el.classList.toggle('hidden')
-          toggle.textContent = el.classList.contains('hidden') ? '▸' : '▾'
-          return
+
+        render() {
+          this.table.render({
+            query: this.filterInput.value,
+            invert: this.invertInput.checked,
+            type: this.activeType,
+            selectedIndex: this.selectedIndex,
+          })
+          this.details.select(this.selectedIndex)
         }
-        const action = e.target.closest('[data-action]')?.dataset.action
-        if (!action) return
-        let text = ''
-        if (action === 'source-query') text = 'format=json&hasfast=true&authuser=0'
-        if (action === 'url-encoded') text = 'format%3Djson%26hasfast%3Dtrue%26authuser%3D0'
-        if (action === 'source-payload')
-          text =
-            '[[1,null,null,null,null,null,2719,[1795913207488,null,null,null]],2719,[[1795913207488,null,null,null]],1795913217489,null,null]'
-        document
-          .getElementById('detailContent')
-          .insertAdjacentHTML('beforeend', `<pre class="code-view">${text}</pre>`)
-      })
-      document.getElementById('detailContent').addEventListener('click', (e) => {
-        const head = e.target.closest('.section-title')
-        if (!head || e.target.closest('button')) return
-        head.parentElement.classList.toggle('collapsed')
-      })
-      renderRows()
-      renderDetail()
+
+        selectRequest(index) {
+          this.selectedIndex = index
+          this.render()
+        }
+
+        bindEvents() {
+          this.table.bindEvents()
+          this.filters.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-type]')
+            if (!button) return
+            this.activeType = button.dataset.type
+            this.filters.querySelectorAll('.chip').forEach((chip) => {
+              chip.classList.toggle('active', chip === button)
+            })
+            this.renderTable()
+          })
+          this.filterInput.addEventListener('input', () => this.renderTable())
+          this.invertInput.addEventListener('change', () => this.renderTable())
+          document.getElementById('closeDetail').addEventListener('click', () => {
+            const isHidden = this.detailPane.classList.toggle('hidden')
+            this.requestPane.classList.toggle('full', isHidden)
+          })
+        }
+
+        renderTable() {
+          this.table.render({
+            query: this.filterInput.value,
+            invert: this.invertInput.checked,
+            type: this.activeType,
+            selectedIndex: this.selectedIndex,
+          })
+        }
+      }
+
+      const networkPanel = new NetworkPanel({ requests, payload })
+      networkPanel.render()
     </script>
   </body>
 </html>
