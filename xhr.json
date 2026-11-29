@@ -277,10 +277,10 @@
                     "redirectURL": "",
                     "bodySize": -1,
                     "_transferSize": 14817,
-                    "_error": null,
+                    "_error": null
                 },
                 "startedDateTime": "2026-11-29T16:11:00.366Z",
-                "time": 867.0339999953285,
+                "time": 867.0339999953285
             },
             {
                 "_resourceType": "xhr",
@@ -424,9 +424,9 @@
                     "redirectURL": "",
                     "bodySize": -1,
                     "_transferSize": 9606,
-                    "_error": null,
+                    "_error": null
                 },
-                "startedDateTime": "2026-11-29T16:11:00.368Z",
+                "startedDateTime": "2026-11-29T16:11:00.368Z"
             },
             {
                 "_resourceType": "xhr",
@@ -572,14 +572,15 @@
                     "cookies": [],
                     "content": {
                         "size": 170,
-                        "mimeType": "application/json"
+                        "mimeType": "application/json",
+                        "text": "{\"username\":\"111111111\",\"password\":\"bbb8aae57c104cda40c93843ad5e6db8\",\"randcode\":\"1111\"}"
                     },
                     "redirectURL": "",
                     "bodySize": -1,
                     "_transferSize": 413,
-                    "_error": null,
+                    "_error": null
                 },
-                "startedDateTime": "2026-11-29T16:11:16.513Z",
+                "startedDateTime": "2026-11-29T16:11:16.513Z"
             }
         ]
     },

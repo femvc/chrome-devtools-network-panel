@@ -28,7 +28,7 @@
         color: var(--text);
         background: #fff;
         font-family: system-ui, sans-serif;
-        font-size: 12px;
+        font-size: 13px;
       }
       button {
         appearance: none;
@@ -103,7 +103,6 @@
       }
 
       .filter-toolbar-row {
-        height: 29.5px;
         flex: none;
         display: flex;
         align-items: stretch;
@@ -148,7 +147,7 @@
         outline: 0;
         background: transparent;
         color: #302923;
-        font-size: 12px;
+        font-size: 13px;
       }
 
       .invert {
@@ -194,6 +193,7 @@
         white-space: nowrap;
         line-height: 12px;
         appearance: none;
+        font-size: 12px;
       }
 
       .chip:hover {
@@ -483,6 +483,11 @@
         padding-left: 20px;
       }
 
+      .empty-detail {
+        padding: 4px 20px;
+        color: var(--muted);
+      }
+
       .param-key {
         color: #4e453dff;
       }
@@ -494,7 +499,7 @@
 
       .payload-tree {
         font-family: Consolas, Monaco, monospace;
-        font-size: 12px;
+        font-size: 13px;
         padding-left: 20px;
       }
 
@@ -546,7 +551,7 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         font:
-          12px/1.5 Consolas,
+          13px/1.5 Consolas,
           monospace;
       }
 
@@ -628,7 +633,7 @@
 
         .tab {
           padding: 0 7px;
-          font-size: 12px;
+          font-size: 13px;
         }
 
         .close-detail {

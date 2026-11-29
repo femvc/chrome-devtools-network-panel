@@ -84,7 +84,6 @@
             <button class="tab active" data-tab="Payload">Payload</button>
             <button class="tab" data-tab="Preview">Preview</button>
             <button class="tab" data-tab="Response">Response</button>
-            <button class="tab" data-tab="Initiator">Initiator</button>
             <button class="tab" data-tab="Timing">Timing</button>
           </div>
           <div class="detail-scroll">
@@ -267,40 +266,6 @@
           fileType: 'file-image',
         },
       ]
-      const payload = [
-        [
-          0,
-          'Array(6)',
-          'array',
-          [
-            [
-              0,
-              'Array(2)',
-              'array',
-              [
-                [0, '1', 'number'],
-                [1, '2719', 'number'],
-              ],
-            ],
-            [1, '2719', 'number'],
-            [
-              2,
-              'Array(12)',
-              'array',
-              [
-                [0, '1795913207488', 'number'],
-                [1, 'null', 'null'],
-                [2, 'null', 'null'],
-                [3, 'null', 'null'],
-                [4, 'null', 'null'],
-              ],
-            ],
-            [3, '1795913217489', 'number'],
-            [4, 'null', 'null'],
-            [5, 'null', 'null'],
-          ],
-        ],
-      ]
       class RequestTable {
         constructor({ requests, onSelect }) {
           this.requests = requests
@@ -381,24 +346,22 @@
       }
 
       class RequestDetails {
-        constructor({ requests, payload }) {
+        constructor({ requests }) {
           this.requests = requests
-          this.payload = payload
           this.selectedIndex = 12
           this.activeTab = 'Payload'
           this.queryView = 'parsed'
           this.queryEncoding = 'decoded'
-          this.queryParams = [
-            ['format', 'json'],
-            ['hasfast', 'true'],
-            ['authuser', '0'],
-          ]
           this.content = document.getElementById('detailContent')
           this.tabBar = document.querySelector('.detail-head')
           this.bindEvents()
         }
 
         select(index) {
+          if (this.selectedIndex !== index) {
+            this.queryView = 'parsed'
+            this.queryEncoding = 'decoded'
+          }
           this.selectedIndex = index
           this.render()
         }
@@ -407,64 +370,166 @@
           return `<section class="section"><div class="section-title"><span class="chevron">▾</span><span>${title}</span>${buttons}</div><div class="section-body">${body}</div></section>`
         }
 
-        renderTreeNode(node) {
-          const [index, value, type, children] = node
-          if (!children)
-            return `<div class="tree-row"><span class="tree-index">${index}:</span>&nbsp;<span class="tree-${type}">${value}</span></div>`
-          const id = `node-${index}-${Math.random().toString(36).slice(2, 7)}`
-          return `<div class="tree-row"><span class="tree-toggle" data-target="${id}">▸</span><span class="tree-index">${index}:</span>&nbsp;<span class="tree-preview">${value}</span></div><div class="tree-children hidden" id="${id}">${children.map((child) => this.renderTreeNode(child)).join('')}</div>`
+        escapeHtml(value) {
+          return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+          })[character])
         }
 
-        renderPayload() {
-          const source = this.queryParams
-            .map(([key, value]) => `${key}=${value}`)
-            .join('&')
+        getRequestData(request) {
+          const source = request.source || {}
+          return { source, request: source.request || {}, response: source.response || {} }
+        }
+
+        getQueryParams(request) {
+          const { request: rawRequest } = this.getRequestData(request)
+          if (Array.isArray(rawRequest.queryString) && rawRequest.queryString.length) {
+            return rawRequest.queryString.map(({ name, value }) => [name ?? '', value ?? ''])
+          }
+          try {
+            return [...new URL(rawRequest.url || request.path || '', window.location.href).searchParams.entries()]
+          } catch (error) {
+            return []
+          }
+        }
+
+        getRawQuery(request, queryParams) {
+          const { request: rawRequest } = this.getRequestData(request)
+          try {
+            const search = new URL(rawRequest.url || request.path || '', window.location.href).search
+            if (search) return search.slice(1)
+          } catch (error) {
+            // Rebuild the query from parsed values if the URL is incomplete.
+          }
+          return queryParams.map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`).join('&')
+        }
+
+        getPayloadSource(request) {
+          const { request: rawRequest } = this.getRequestData(request)
+          const postData = rawRequest.postData
+          if (!postData) return ''
+          if (typeof postData.text === 'string') return postData.text
+          if (Array.isArray(postData.params)) {
+            return postData.params.map(({ name, value }) => `${name ?? ''}=${value ?? ''}`).join('&')
+          }
+          return JSON.stringify(postData, null, 2)
+        }
+
+        renderQuerySection(request) {
+          const queryParams = this.getQueryParams(request)
+          const source = this.getRawQuery(request, queryParams)
           const queryContent = this.queryView === 'source'
-            ? `<pre class="code-view">${this.queryEncoding === 'encoded' ? encodeURIComponent(source) : source}</pre>`
-            : `<div class="params">${this.queryParams.map(([key, value]) => {
-                const displayValue = this.queryEncoding === 'encoded' ? encodeURIComponent(value) : decodeURIComponent(value)
-                return `<div class="param-key">${key}</div><div class="param-value">${displayValue}</div>`
-              }).join('')}</div>`
+            ? `<pre class="code-view">${this.escapeHtml(this.queryEncoding === 'encoded' ? encodeURIComponent(source) : source)}</pre>`
+            : queryParams.length
+              ? `<div class="params">${queryParams.map(([key, value]) => {
+                  const displayValue = this.queryEncoding === 'encoded' ? encodeURIComponent(value) : value
+                  return `<div class="param-key">${this.escapeHtml(key)}</div><div class="param-value">${this.escapeHtml(displayValue)}</div>`
+                }).join('')}</div>`
+              : '<div class="empty-detail">No query string parameters</div>'
           const viewButton = this.queryView === 'parsed'
             ? '<button class="pill-button" data-action="query-view-source">View source</button>'
             : '<button class="pill-button" data-action="query-view-parsed">View parsed</button>'
           const encodingButton = this.queryEncoding === 'decoded'
             ? '<button class="pill-button" data-action="query-toggle-encoding">View URL-encoded</button>'
             : '<button class="pill-button" data-action="query-toggle-encoding">View decoded</button>'
-          const body = `<div class="payload-tree">${this.payload.map((node) => this.renderTreeNode(node)).join('')}</div>`
-          return this.section(
-            'Query string parameters',
-            queryContent,
-            `${viewButton}${encodingButton}`,
-          ) + this.section(
-            'Request payload',
-            body,
-            '<button class="pill-button" data-action="source-payload">View source</button>',
-          )
+          return this.section('Query string parameters', queryContent, `${viewButton}${encodingButton}`)
+        }
+
+        renderPayload(request) {
+          const { request: rawRequest } = this.getRequestData(request)
+          const postData = rawRequest.postData
+          let body = '<div class="empty-detail">No request payload</div>'
+          if (Array.isArray(postData?.params) && postData.params.length) {
+            body = `<div class="params">${postData.params.map(({ name, value }) =>
+              `<div class="param-key">${this.escapeHtml(name)}</div><div class="param-value">${this.escapeHtml(value)}</div>`,
+            ).join('')}</div>`
+          } else if (postData?.text) {
+            let formattedText = postData.text
+            try {
+              formattedText = JSON.stringify(JSON.parse(postData.text), null, 2)
+            } catch (error) {
+              // Keep non-JSON request bodies as text.
+            }
+            body = `<pre class="code-view">${this.escapeHtml(formattedText)}</pre>`
+          }
+          const buttons = postData
+            ? '<button class="pill-button" data-action="source-payload">View source</button>'
+            : ''
+          return this.renderQuerySection(request) + this.section('Request payload', body, buttons)
+        }
+
+        renderHeaders(title, headers) {
+          if (!Array.isArray(headers) || !headers.length) {
+            return this.section(title, '<div class="empty-detail">No headers available</div>')
+          }
+          const rows = headers.map(({ name, value }) =>
+            `<div class="key">${this.escapeHtml(name)}</div><div>${this.escapeHtml(value)}</div>`,
+          ).join('')
+          return this.section(title, `<div class="info-grid">${rows}</div>`)
+        }
+
+        renderHeadersTab(request) {
+          const { request: rawRequest, response } = this.getRequestData(request)
+          const url = rawRequest.url || request.path
+          const status = response.status
+            ? `${response.status}${response.statusText ? ` ${response.statusText}` : ''}`
+            : request.status
+          const general = `<div class="info-grid">
+            <div class="key">Request URL</div><div>${this.escapeHtml(url)}</div>
+            <div class="key">Request Method</div><div>${this.escapeHtml(rawRequest.method || '—')}</div>
+            <div class="key">Status Code</div><div>${this.escapeHtml(status)}</div>
+            <div class="key">Resource Type</div><div>${this.escapeHtml(request.type || '—')}</div>
+            <div class="key">Started</div><div>${this.escapeHtml(request.timestamp ? new Date(request.timestamp).toLocaleString() : '—')}</div>
+          </div>`
+          return this.section('General', general) +
+            this.renderHeaders('Response Headers', response.headers) +
+            this.renderHeaders('Request Headers', rawRequest.headers)
+        }
+
+        getResponseText(request) {
+          const { response } = this.getRequestData(request)
+          const text = response.content?.text
+          if (typeof text === 'string') return text
+          if (text !== undefined && text !== null) return JSON.stringify(text, null, 2)
+          return ''
+        }
+
+        renderResponseTab(request, asPreview = false) {
+          const { response } = this.getRequestData(request)
+          const text = this.getResponseText(request)
+          const title = asPreview ? 'Preview' : 'Response'
+          if (!text) {
+            const message = response.content ? 'Response body is empty' : 'No response body available'
+            return this.section(title, `<div class="empty-detail">${message}</div>`)
+          }
+          let rendered = text
+          if ((response.content?.mimeType || '').includes('json')) {
+            try {
+              rendered = JSON.stringify(JSON.parse(text), null, 2)
+            } catch (error) {
+              // Keep the response text when it is not valid JSON.
+            }
+          }
+          return this.section(title, `<pre class="code-view">${this.escapeHtml(rendered)}</pre>`)
+        }
+
+        renderTimingTab(request) {
+          const { source } = this.getRequestData(request)
+          const timings = source.timings || {}
+          const entries = Object.entries(timings).filter(([, value]) => Number.isFinite(Number(value)))
+          const rows = entries.length
+            ? entries.map(([name, value]) => `<div class="key">${this.escapeHtml(name)}</div><div>${this.escapeHtml(value)} ms</div>`).join('')
+            : `<div class="key">Duration</div><div>${this.escapeHtml(request.time || '—')}</div>`
+          return this.section('Timing', `<div class="info-grid">${rows}</div>`)
         }
 
         renderTab() {
           const request = this.requests[this.selectedIndex] || { path: '', status: '' }
-          if (this.activeTab === 'Payload') return this.renderPayload()
-          if (this.activeTab === 'Headers') {
-            return this.section(
-              'General',
-              `<div class="info-grid"><div class="key">Request URL</div><div>https://example.com${request.path}</div><div class="key">Request Method</div><div>POST</div><div class="key">Status Code</div><div>${request.status}</div><div class="key">Remote Address</div><div>142.250.72.14:443</div><div class="key">Referrer Policy</div><div>strict-origin-when-cross-origin</div></div>`,
-            ) + this.section(
-              'Response Headers',
-              '<div class="info-grid"><div class="key">content-type</div><div>application/json; charset=UTF-8</div><div class="key">cache-control</div><div>private, max-age=0</div></div>',
-            ) + this.section(
-              'Request Headers',
-              '<div class="info-grid"><div class="key">:method</div><div>POST</div><div class="key">:scheme</div><div>https</div><div class="key">accept</div><div>*/*</div></div>',
-            )
-          }
-          if (this.activeTab === 'Preview')
-            return this.section('Preview', '<pre class="code-view">[1, null, null, null, null, null, 2719, ...]</pre>')
-          if (this.activeTab === 'Response')
-            return this.section('Response', '<pre class="code-view">[1,null,null,null,null,null,2719,[1795913207488,null,null,null]]</pre>')
-          if (this.activeTab === 'Initiator')
-            return this.section('Request initiator chain', '<div class="info-grid"><div class="key">Initiator</div><div>script</div><div class="key">Frame</div><div>top</div><div class="key">Stack trace</div><div>app.bundle.js:1</div></div>')
-          return this.section('Timing', '<div class="info-grid"><div class="key">Queueing</div><div>0.42 ms</div><div class="key">Stalled</div><div>1.18 ms</div><div class="key">Request sent</div><div>0.21 ms</div><div class="key">Waiting (TTFB)</div><div>52.30 ms</div><div class="key">Content download</div><div>5.14 ms</div></div><div class="timing-bar"><span></span></div>')
+          if (this.activeTab === 'Payload') return this.renderPayload(request)
+          if (this.activeTab === 'Headers') return this.renderHeadersTab(request)
+          if (this.activeTab === 'Preview') return this.renderResponseTab(request, true)
+          if (this.activeTab === 'Response') return this.renderResponseTab(request)
+          return this.renderTimingTab(request)
         }
 
         render() {
@@ -475,14 +540,6 @@
         }
 
         handleContentClick(event) {
-          const toggle = event.target.closest('.tree-toggle')
-          if (toggle) {
-            const children = document.getElementById(toggle.dataset.target)
-            children.classList.toggle('hidden')
-            toggle.textContent = children.classList.contains('hidden') ? '▸' : '▾'
-            return
-          }
-
           const action = event.target.closest('[data-action]')?.dataset.action
           if (action) {
             if (action === 'query-view-source') this.queryView = 'source'
@@ -490,8 +547,11 @@
             else if (action === 'query-toggle-encoding') {
               this.queryEncoding = this.queryEncoding === 'decoded' ? 'encoded' : 'decoded'
             } else if (action === 'source-payload') {
-              const payloadSource = '[[1,null,null,null,null,null,2719,[1795913207488,null,null,null]],2719,[[1795913207488,null,null,null]],1795913217489,null,null]'
-              this.content.insertAdjacentHTML('beforeend', `<pre class="code-view">${payloadSource}</pre>`)
+              const request = this.requests[this.selectedIndex]
+              const payloadSource = request ? this.getPayloadSource(request) : ''
+              if (payloadSource) {
+                this.content.insertAdjacentHTML('beforeend', `<pre class="code-view">${this.escapeHtml(payloadSource)}</pre>`)
+              }
             }
             if (action.startsWith('query-')) {
               this.render()
@@ -517,7 +577,7 @@
       }
 
       class NetworkPanel {
-        constructor({ requests, payload }) {
+        constructor({ requests }) {
           this.requests = requests
           this.selectedIndex = 12
           this.activeType = 'All'
@@ -540,7 +600,7 @@
             requests,
             onSelect: (index) => this.selectRequest(index),
           })
-          this.details = new RequestDetails({ requests, payload })
+          this.details = new RequestDetails({ requests })
           this.bindEvents()
         }
 
@@ -661,6 +721,7 @@
             error: hasError,
             timestamp,
             requestKey,
+            source: item,
           }
         }
 
@@ -805,7 +866,7 @@
         }
       }
 
-      const networkPanel = new NetworkPanel({ requests, payload })
+      const networkPanel = new NetworkPanel({ requests })
       networkPanel.render()
     </script>
   </body>
