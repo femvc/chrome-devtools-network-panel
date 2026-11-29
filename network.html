@@ -12,6 +12,13 @@
 
   <body>
     <div class="app">
+      <form class="project-toolbar" id="projectForm">
+        <label for="projectId">Project ID</label>
+        <input id="projectId" name="pid" type="text" placeholder="Enter Project ID" autocomplete="off" required />
+        <button class="project-submit" type="submit">Submit</button>
+        <label class="auto-flush"><input id="autoFlush" type="checkbox" /> Auto Flush</label>
+        <span class="project-status" id="projectStatus" role="status" aria-live="polite"></span>
+      </form>
       <div class="toolbar">
         <label class="filter-wrap" title="Filter requests">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -85,7 +92,7 @@
       </div>
     </div>
     <script>
-      const requests = [
+      let requests = [
         {
           name: 'manifest.json',
           path: '/_/BardChatUi/manifest.json',
@@ -301,19 +308,7 @@
         }
 
         render({ query = '', invert = false, type = 'All', selectedIndex = -1 }) {
-          const normalizedQuery = query.toLowerCase()
-          const visibleRequests = this.requests
-            .map((request, index) => ({ request, index }))
-            .filter(({ request }) => {
-              const matchesType = type === 'All' || request.kind === type
-              const matchesQuery =
-                !normalizedQuery ||
-                [request.name, request.path, request.status, request.type, request.size, request.time]
-                  .join(' ')
-                  .toLowerCase()
-                  .includes(normalizedQuery)
-              return invert ? !(matchesType && matchesQuery) : matchesType && matchesQuery
-            })
+          const visibleRequests = this.getVisibleRequests(this.requests, 0, { query, invert, type })
 
           this.rows.innerHTML = visibleRequests
             .map(({ request, index }) => this.renderRow(request, index, selectedIndex))
@@ -321,10 +316,46 @@
           this.emptyState.classList.toggle('hidden', visibleRequests.length > 0)
         }
 
+        getVisibleRequests(requests, startIndex, { query = '', invert = false, type = 'All' }) {
+          const normalizedQuery = query.toLowerCase()
+          return requests
+            .map((request, offset) => ({ request, index: startIndex + offset }))
+            .filter(({ request }) => {
+              const matchesType = type === 'All' || request.kind === type
+              const matchesQuery = !normalizedQuery ||
+                [request.name, request.path, request.status, request.type, request.size, request.time]
+                  .join(' ').toLowerCase().includes(normalizedQuery)
+              return invert ? !(matchesType && matchesQuery) : matchesType && matchesQuery
+            })
+        }
+
+        appendRequests(requests, startIndex, options) {
+          const visibleRequests = this.getVisibleRequests(requests, startIndex, options)
+          if (visibleRequests.length) {
+            this.rows.insertAdjacentHTML(
+              'beforeend',
+              visibleRequests.map(({ request, index }) => this.renderRow(request, index, -1)).join(''),
+            )
+          }
+          this.emptyState.classList.toggle('hidden', this.rows.children.length > 0)
+        }
+
+        escapeHtml(value) {
+          return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+          })[character])
+        }
+
         renderRow(request, index, selectedIndex) {
+          const name = this.escapeHtml(request.name)
+          const path = this.escapeHtml(request.path)
+          const status = this.escapeHtml(request.status)
+          const type = this.escapeHtml(request.type)
+          const size = this.escapeHtml(request.size)
+          const time = this.escapeHtml(request.time)
           const nameCell = request.error
-            ? `<i class="app-icon" name="cross-circle-filled"><span></span></i><span class="status-error">${request.name}</span>`
-            : `<i class="app-icon" name="${request.fileType || 'file-document'}"><span></span></i><span>${request.name}</span>`
+            ? `<i class="app-icon" name="cross-circle-filled"><span></span></i><span class="status-error">${name}</span>`
+            : `<i class="app-icon" name="${this.escapeHtml(request.fileType || 'file-document')}"><span></span></i><span>${name}</span>`
           const statusClass = request.error
             ? 'status-error'
             : request.status === '200'
@@ -333,9 +364,9 @@
 
           return `<tr data-index="${index}" class="${index === selectedIndex ? 'selected' : ''}">
             <td><div class="name-cell">${nameCell}</div></td>
-            <td title="${request.path}">${request.path}</td>
-            <td class="${statusClass}">${request.status}</td>
-            <td>${request.type}</td><td class="right">${request.size}</td><td class="right">${request.time}</td>
+            <td title="${path}">${path}</td>
+            <td class="${statusClass}">${status}</td>
+            <td>${type}</td><td class="right">${size}</td><td class="right">${time}</td>
           </tr>`
         }
 
@@ -411,7 +442,7 @@
         }
 
         renderTab() {
-          const request = this.requests[this.selectedIndex]
+          const request = this.requests[this.selectedIndex] || { path: '', status: '' }
           if (this.activeTab === 'Payload') return this.renderPayload()
           if (this.activeTab === 'Headers') {
             return this.section(
@@ -495,6 +526,14 @@
           this.filterInput = document.getElementById('filterInput')
           this.invertInput = document.getElementById('invert')
           this.filters = document.getElementById('filters')
+          this.projectForm = document.getElementById('projectForm')
+          this.projectIdInput = document.getElementById('projectId')
+          this.autoFlushInput = document.getElementById('autoFlush')
+          this.projectStatus = document.getElementById('projectStatus')
+          this.autoFlushTimer = null
+          this.activeProjectId = ''
+          this.requestVersion = 0
+          this.seenRequestKeys = new Set()
           this.table = new RequestTable({
             requests,
             onSelect: (index) => this.selectRequest(index),
@@ -520,6 +559,18 @@
 
         bindEvents() {
           this.table.bindEvents()
+          this.projectForm.addEventListener('submit', (event) => {
+            event.preventDefault()
+            this.loadProject()
+          })
+          this.autoFlushInput.addEventListener('change', () => {
+            if (!this.autoFlushInput.checked) {
+              this.stopAutoFlush()
+              if (this.activeProjectId) this.setProjectStatus('Auto Flush is off.')
+              return
+            }
+            this.startAutoFlush()
+          })
           this.filters.addEventListener('click', (event) => {
             const button = event.target.closest('button[data-type]')
             if (!button) return
@@ -539,6 +590,156 @@
             this.requestPane.classList.toggle('full', isHidden)
             this.workspace.classList.toggle('detail-hidden', isHidden)
           })
+        }
+
+        async fetchProjectItems(projectId) {
+          const response = await fetch(`/xhr.json?pid=${encodeURIComponent(projectId)}`, {
+            cache: 'no-store',
+          })
+          if (!response.ok) throw new Error(`Request failed (${response.status})`)
+          const responseText = await response.text()
+          let data
+          try {
+            data = JSON.parse(responseText)
+          } catch (error) {
+            data = JSON.parse(responseText.replace(/,\s*([}\]])/g, '$1'))
+          }
+          const items = data?.result?.items
+          if (!data?.success || !Array.isArray(items)) {
+            throw new Error('Unexpected response format: expected result.items')
+          }
+          return items.map((item) => this.toRequest(item)).sort((a, b) => a.timestamp - b.timestamp)
+        }
+
+        toRequest(item) {
+          const request = item.request || {}
+          const response = item.response || {}
+          const resourceType = String(item._resourceType || '').toLowerCase()
+          const typeMap = {
+            document: ['Doc', 'file-document'],
+            stylesheet: ['CSS', 'file-stylesheet'],
+            script: ['JS', 'file-script'],
+            font: ['Font', 'file-font'],
+            image: ['Img', 'file-image'],
+            media: ['Media', 'file-media'],
+            manifest: ['Manifest', 'file-manifest'],
+            websocket: ['Socket', 'file-websocket'],
+            wasm: ['Wasm', 'file-wasm'],
+            xhr: ['Fetch/XHR', 'file-fetch-xhr'],
+            fetch: ['Fetch/XHR', 'file-fetch-xhr'],
+            ping: ['Other', 'file-ping'],
+          }
+          const [kind, fileType] = typeMap[resourceType] || ['Other', 'file-generic']
+          let url
+          try {
+            url = new URL(request.url || '', window.location.href)
+          } catch (error) {
+            url = new URL('/', window.location.href)
+          }
+          const path = `${url.pathname}${url.search}`
+          const lastSegment = url.pathname.split('/').filter(Boolean).pop() || url.hostname || request.url || '(unknown)'
+          const mimeType = response.content?.mimeType || ''
+          const transferSize = response._transferSize ?? response.content?.size
+          const timestamp = Date.parse(item.startedDateTime || '') || 0
+          const statusCode = response.status ?? 0
+          const hasError = Boolean(response._error || item.error || statusCode === 0)
+          const requestKey = `${item.startedDateTime || JSON.stringify(item)}|${request.method || 'GET'}|${request.url || ''}`
+
+          return {
+            name: `${lastSegment}${url.search}`,
+            path,
+            status: hasError ? '(failed)' : String(statusCode),
+            type: resourceType || mimeType,
+            size: Number.isFinite(Number(transferSize))
+              ? `${(Number(transferSize) / 1024).toFixed(1)} kB`
+              : '—',
+            time: Number.isFinite(Number(item.time)) ? `${Math.round(Number(item.time))} ms` : '—',
+            kind,
+            fileType,
+            error: hasError,
+            timestamp,
+            requestKey,
+          }
+        }
+
+        setProjectStatus(message, isError = false) {
+          this.projectStatus.textContent = message
+          this.projectStatus.classList.toggle('error', isError)
+        }
+
+        async loadProject() {
+          const projectId = this.projectIdInput.value.trim()
+          if (!projectId) {
+            this.setProjectStatus('Enter a Project ID.', true)
+            this.projectIdInput.focus()
+            return
+          }
+
+          const version = ++this.requestVersion
+          this.stopAutoFlush()
+          this.setProjectStatus('Loading…')
+          try {
+            const newRequests = await this.fetchProjectItems(projectId)
+            if (version !== this.requestVersion) return
+            this.requests.splice(0, this.requests.length, ...newRequests)
+            this.seenRequestKeys = new Set(newRequests.map((request) => request.requestKey))
+            this.selectedIndex = newRequests.length ? 0 : -1
+            this.activeProjectId = projectId
+            this.render()
+            this.setProjectStatus(`${newRequests.length} requests loaded.`)
+            this.startAutoFlush()
+          } catch (error) {
+            if (version !== this.requestVersion) return
+            this.setProjectStatus(error.message || 'Unable to load project data.', true)
+          }
+        }
+
+        startAutoFlush() {
+          this.stopAutoFlush()
+          if (!this.autoFlushInput.checked) return
+          if (!this.activeProjectId) {
+            this.setProjectStatus('Submit a Project ID to start Auto Flush.', true)
+            return
+          }
+          this.setProjectStatus('Auto Flush is on. Checking every 3 seconds.')
+          this.autoFlushTimer = window.setInterval(() => this.flushNewRequests(), 3000)
+        }
+
+        stopAutoFlush() {
+          if (this.autoFlushTimer !== null) {
+            window.clearInterval(this.autoFlushTimer)
+            this.autoFlushTimer = null
+          }
+        }
+
+        async flushNewRequests() {
+          const version = this.requestVersion
+          if (this.isFlushing) return
+          this.isFlushing = true
+          try {
+            const received = await this.fetchProjectItems(this.activeProjectId)
+            if (version !== this.requestVersion) return
+            const additions = received
+              .filter((request) => !this.seenRequestKeys.has(request.requestKey))
+              .sort((a, b) => a.timestamp - b.timestamp)
+            if (!additions.length) return
+
+            additions.forEach((request) => this.seenRequestKeys.add(request.requestKey))
+            const startIndex = this.requests.length
+            this.requests.push(...additions)
+            this.table.appendRequests(additions, startIndex, {
+              query: this.filterInput.value,
+              invert: this.invertInput.checked,
+              type: this.activeType,
+            })
+            this.setProjectStatus(`${additions.length} new request${additions.length === 1 ? '' : 's'} added.`)
+          } catch (error) {
+            if (version === this.requestVersion) {
+              this.setProjectStatus(error.message || 'Auto Flush request failed.', true)
+            }
+          } finally {
+            this.isFlushing = false
+          }
         }
 
         restoreRequestPaneWidth() {
