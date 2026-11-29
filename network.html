@@ -323,7 +323,7 @@
 
         renderRow(request, index, selectedIndex) {
           const nameCell = request.error
-            ? `<span class="status-error">${this.renderStatusIcon()}${request.name}</span>`
+            ? `<i class="app-icon" name="cross-circle-filled"><span></span></i><span class="status-error">${request.name}</span>`
             : `<i class="app-icon" name="${request.fileType || 'file-document'}"><span></span></i><span>${request.name}</span>`
           const statusClass = request.error
             ? 'status-error'
@@ -337,10 +337,6 @@
             <td class="${statusClass}">${request.status}</td>
             <td>${request.type}</td><td class="right">${request.size}</td><td class="right">${request.time}</td>
           </tr>`
-        }
-
-        renderStatusIcon() {
-          return '<span class="status-icon"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#e34b42"/><path d="m5 5 6 6m0-6-6 6" stroke="white" stroke-width="1.6"/></svg></span>'
         }
 
         bindEvents() {

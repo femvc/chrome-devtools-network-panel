@@ -410,6 +410,15 @@
 .app-icon[name="issue-cross-filled"],
 .app-icon[name="small-status-dot"] {
     color: var(--icon-error);
+    --icon-url: url(./Images/cross-circle-filled.svg);
+}
+
+.app-icon[name="cross-circle"] span,
+.app-icon[name="cross-circle-filled"] span,
+.app-icon[name="issue-cross-filled"] span,
+.app-icon[name="small-status-dot"] span {
+    width: 90%;
+    margin-left: 1px;
 }
 
 .app-icon[name="issue-text-filled"] {
