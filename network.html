@@ -188,7 +188,7 @@
         },
         {
           name: 'log?format=json&hasfast=true&authuser=0',
-          path: '/genai/log?format=json&hasfast=true',
+          path: '/genai/log?format=json&hasfast=true&aa=%2Fkk',
           status: '200',
           type: 'fetch',
           size: '0.8 kB',
@@ -356,6 +356,13 @@
           this.payload = payload
           this.selectedIndex = 12
           this.activeTab = 'Payload'
+          this.queryView = 'parsed'
+          this.queryEncoding = 'decoded'
+          this.queryParams = [
+            ['format', 'json'],
+            ['hasfast', 'true'],
+            ['authuser', '0'],
+          ]
           this.content = document.getElementById('detailContent')
           this.tabBar = document.querySelector('.detail-head')
           this.bindEvents()
@@ -379,12 +386,26 @@
         }
 
         renderPayload() {
-          const query = '<div class="params"><div class="param-key">format</div><div class="param-value">json</div><div class="param-key">hasfast</div><div class="param-value">true</div><div class="param-key">authuser</div><div class="param-value">0</div></div>'
+          const source = this.queryParams
+            .map(([key, value]) => `${key}=${value}`)
+            .join('&')
+          const queryContent = this.queryView === 'source'
+            ? `<pre class="code-view">${this.queryEncoding === 'encoded' ? encodeURIComponent(source) : source}</pre>`
+            : `<div class="params">${this.queryParams.map(([key, value]) => {
+                const displayValue = this.queryEncoding === 'encoded' ? encodeURIComponent(value) : decodeURIComponent(value)
+                return `<div class="param-key">${key}</div><div class="param-value">${displayValue}</div>`
+              }).join('')}</div>`
+          const viewButton = this.queryView === 'parsed'
+            ? '<button class="pill-button" data-action="query-view-source">View source</button>'
+            : '<button class="pill-button" data-action="query-view-parsed">View parsed</button>'
+          const encodingButton = this.queryEncoding === 'decoded'
+            ? '<button class="pill-button" data-action="query-toggle-encoding">View URL-encoded</button>'
+            : '<button class="pill-button" data-action="query-toggle-encoding">View decoded</button>'
           const body = `<div class="payload-tree">${this.payload.map((node) => this.renderTreeNode(node)).join('')}</div>`
           return this.section(
             'Query string parameters',
-            query,
-            '<button class="pill-button" data-action="source-query">View source</button><button class="pill-button" data-action="url-encoded">View URL-encoded</button>',
+            queryContent,
+            `${viewButton}${encodingButton}`,
           ) + this.section(
             'Request payload',
             body,
@@ -434,12 +455,17 @@
 
           const action = event.target.closest('[data-action]')?.dataset.action
           if (action) {
-            const sources = {
-              'source-query': 'format=json&hasfast=true&authuser=0',
-              'url-encoded': 'format%3Djson%26hasfast%3Dtrue%26authuser%3D0',
-              'source-payload': '[[1,null,null,null,null,null,2719,[1795913207488,null,null,null]],2719,[[1795913207488,null,null,null]],1795913217489,null,null]',
+            if (action === 'query-view-source') this.queryView = 'source'
+            else if (action === 'query-view-parsed') this.queryView = 'parsed'
+            else if (action === 'query-toggle-encoding') {
+              this.queryEncoding = this.queryEncoding === 'decoded' ? 'encoded' : 'decoded'
+            } else if (action === 'source-payload') {
+              const payloadSource = '[[1,null,null,null,null,null,2719,[1795913207488,null,null,null]],2719,[[1795913207488,null,null,null]],1795913217489,null,null]'
+              this.content.insertAdjacentHTML('beforeend', `<pre class="code-view">${payloadSource}</pre>`)
             }
-            this.content.insertAdjacentHTML('beforeend', `<pre class="code-view">${sources[action]}</pre>`)
+            if (action.startsWith('query-')) {
+              this.render()
+            }
             return
           }
 
