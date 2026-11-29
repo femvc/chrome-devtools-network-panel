@@ -14,7 +14,7 @@
     <div class="app">
       <form class="project-toolbar" id="projectForm">
         <label for="projectId">Project ID</label>
-        <input id="projectId" name="pid" type="text" placeholder="Enter Project ID" autocomplete="off" required />
+        <input id="projectId" name="pid" type="text" placeholder="Project ID" autocomplete="off" required />
         <button class="project-submit" type="submit">Submit</button>
         <label class="auto-flush"><input id="autoFlush" type="checkbox" /> Auto Flush</label>
         <span class="project-status" id="projectStatus" role="status" aria-live="polite"></span>
@@ -103,6 +103,14 @@
           this.onSelect = onSelect
           this.rows = document.getElementById('requestRows')
           this.emptyState = document.getElementById('emptyState')
+          this.table = this.rows.closest('table')
+          this.scrollContainer = this.table.closest('.table-scroll')
+          if ('ResizeObserver' in window) {
+            this.resizeObserver = new ResizeObserver(() => this.fillRemainingHeight())
+            this.resizeObserver.observe(this.scrollContainer)
+          } else {
+            window.addEventListener('resize', () => this.fillRemainingHeight())
+          }
         }
 
         render({ query = '', invert = false, type = 'All', selectedIndex = -1 }) {
@@ -110,8 +118,9 @@
 
           this.rows.innerHTML = visibleRequests
             .map(({ request, index }) => this.renderRow(request, index, selectedIndex))
-            .join('')
+            .join('') + this.renderFillerRow()
           this.updateEmptyState(visibleRequests.length > 0)
+          this.fillRemainingHeight()
         }
 
         getVisibleRequests(requests, startIndex, { query = '', invert = false, type = 'All' }) {
@@ -130,12 +139,29 @@
         appendRequests(requests, startIndex, options) {
           const visibleRequests = this.getVisibleRequests(requests, startIndex, options)
           if (visibleRequests.length) {
-            this.rows.insertAdjacentHTML(
-              'beforeend',
+            const filler = this.rows.querySelector('.table-filler')
+            filler.insertAdjacentHTML(
+              'beforebegin',
               visibleRequests.map(({ request, index }) => this.renderRow(request, index, -1)).join(''),
             )
           }
-          this.updateEmptyState(this.rows.children.length > 0)
+          this.updateEmptyState(this.rows.querySelector('tr[data-index]') !== null)
+          this.fillRemainingHeight()
+        }
+
+        renderFillerRow() {
+          return '<tr class="table-filler" aria-hidden="true"><td></td><td></td><td></td><td></td><td></td><td></td></tr>'
+        }
+
+        fillRemainingHeight() {
+          const filler = this.rows.querySelector('.table-filler')
+          if (!filler) return
+          filler.style.height = '0px'
+          const remainingHeight = Math.max(
+            0,
+            this.scrollContainer.clientHeight - this.table.getBoundingClientRect().height,
+          )
+          filler.style.height = `${remainingHeight}px`
         }
 
         updateEmptyState(hasVisibleRows) {

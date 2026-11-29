@@ -1,5 +1,6 @@
 :root {
         --line: #ffd2ad;
+        --line2: #ffb476;
         --line-strong: #ffb36f;
         --orange: #d97706;
         --orange-dark: #995400;
@@ -264,13 +265,13 @@
         position: relative;
         overflow: auto;
         flex: 1;
+        background-color: #fff;
       }
 
       .table-scroll table {
         border-collapse: collapse;
         width: 100%;
         table-layout: fixed;
-        border-bottom: 1px solid #ffd2ad;
       }
 
       thead {
@@ -299,6 +300,22 @@
         text-overflow: ellipsis;
       }
 
+      .table-filler {
+        background: transparent !important;
+        cursor: default;
+      }
+
+      .table-filler:hover {
+        background: transparent !important;
+      }
+
+      .table-filler td {
+        height: 0;
+        padding: 0;
+        border-bottom: 0;
+        line-height: 0;
+      }
+
       th:last-child,
       td:last-child {
         border-right: 0;
@@ -309,7 +326,11 @@
       }
 
       tbody tr:nth-child(even) {
-        background: #fffaf8;
+        background: #f9f3f3;
+      }
+
+      tbody tr:nth-child(odd) {
+        background: #fffbff;
       }
 
       tbody tr:hover {
@@ -317,7 +338,11 @@
       }
 
       tbody tr.selected {
-        background: #ffe0bd;
+        background: #ffddba;
+      }
+
+      tbody tr.selected td {
+        border-color: #feb968;
       }
 
       .name-cell {
@@ -565,9 +590,11 @@
         justify-content: center;
         gap: 10px;
         color: #8a8179;
-        background: rgb(255 255 255 / 92%);
+        background: #ffffff;
         text-align: center;
         pointer-events: none;
+        z-index: 100;
+        top: 30px;
       }
 
       .empty-mark {
