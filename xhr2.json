@@ -1,0 +1,589 @@
+{
+    "success": true,
+    "result": {
+        "has_more": false,
+        "num_items": 5,
+        "items": [
+            {
+                "_resourceType": "stylesheet",
+                "connection": "443",
+                "request": {
+                    "method": "GET",
+                    "url": "https://antword.com/static/clean/main.css",
+                    "headers": [
+                        {
+                            "name": ":authority",
+                            "value": "antword.com"
+                        },
+                        {
+                            "name": ":method",
+                            "value": "GET"
+                        },
+                        {
+                            "name": ":path",
+                            "value": "/static/clean/main.css"
+                        },
+                        {
+                            "name": ":scheme",
+                            "value": "https"
+                        },
+                        {
+                            "name": "accept",
+                            "value": "text/css,*/*;q=0.1"
+                        },
+                        {
+                            "name": "accept-encoding",
+                            "value": "gzip, deflate, br, zstd"
+                        },
+                        {
+                            "name": "accept-language",
+                            "value": "zh-CN,zh;q=0.9,en-US;q=0.8,en-GB;q=0.7,en;q=0.6"
+                        },
+                        {
+                            "name": "cache-control",
+                            "value": "no-cache"
+                        },
+                        {
+                            "name": "pragma",
+                            "value": "no-cache"
+                        },
+                        {
+                            "name": "priority",
+                            "value": "u=0"
+                        },
+                        {
+                            "name": "referer",
+                            "value": "https://antword.com/signin?fr=%2Fquery"
+                        },
+                        {
+                            "name": "sec-ch-ua",
+                            "value": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""
+                        },
+                        {
+                            "name": "sec-ch-ua-mobile",
+                            "value": "?0"
+                        },
+                        {
+                            "name": "sec-ch-ua-platform",
+                            "value": "\"macOS\""
+                        },
+                        {
+                            "name": "sec-fetch-dest",
+                            "value": "style"
+                        },
+                        {
+                            "name": "sec-fetch-mode",
+                            "value": "no-cors"
+                        },
+                        {
+                            "name": "sec-fetch-site",
+                            "value": "same-origin"
+                        },
+                        {
+                            "name": "user-agent",
+                            "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+                        }
+                    ],
+                    "queryString": [],
+                    "cookies": [],
+                    "headersSize": -1,
+                    "bodySize": 0
+                },
+                "response": {
+                    "status": 200,
+                    "statusText": "",
+                    "headers": [
+                        {
+                            "name": "accept-ranges",
+                            "value": "bytes"
+                        },
+                        {
+                            "name": "cache-control",
+                            "value": "public, max-age=600"
+                        },
+                        {
+                            "name": "content-length",
+                            "value": "102982"
+                        },
+                        {
+                            "name": "content-type",
+                            "value": "text/css; charset=UTF-8"
+                        },
+                        {
+                            "name": "date",
+                            "value": "Sun, 29 Nov 2026 16:10:59 GMT"
+                        },
+                        {
+                            "name": "etag",
+                            "value": "W/\"19246-19d2519692e\""
+                        },
+                        {
+                            "name": "last-modified",
+                            "value": "Wed, 25 Mar 2026 13:05:15 GMT"
+                        },
+                        {
+                            "name": "server",
+                            "value": "nginx/1.20.1"
+                        },
+                        {
+                            "name": "x-powered-by",
+                            "value": "Express"
+                        }
+                    ],
+                    "cookies": [],
+                    "content": {
+                        "size": 102982,
+                        "mimeType": "text/css"
+                    },
+                    "redirectURL": "",
+                    "headersSize": -1,
+                    "bodySize": -1,
+                    "_transferSize": 103305,
+                    "_error": null,
+                },
+                "startedDateTime": "2026-11-29T16:10:57.774Z",
+                "time": 1971.107999997912,
+            },
+            {
+                "_resourceType": "xhr",
+                "connection": "443",
+                "request": {
+                    "method": "GET",
+                    "url": "https://antword.com/locales/zh-CN.yml",
+                    "headers": [
+                        {
+                            "name": ":authority",
+                            "value": "antword.com"
+                        },
+                        {
+                            "name": ":method",
+                            "value": "GET"
+                        },
+                        {
+                            "name": ":path",
+                            "value": "/locales/zh-CN.yml"
+                        },
+                        {
+                            "name": ":scheme",
+                            "value": "https"
+                        },
+                        {
+                            "name": "accept",
+                            "value": "*/*"
+                        },
+                        {
+                            "name": "accept-encoding",
+                            "value": "gzip, deflate, br, zstd"
+                        },
+                        {
+                            "name": "accept-language",
+                            "value": "zh-CN,zh;q=0.9,en-US;q=0.8,en-GB;q=0.7,en;q=0.6"
+                        },
+                        {
+                            "name": "cache-control",
+                            "value": "no-cache"
+                        },
+                        {
+                            "name": "pragma",
+                            "value": "no-cache"
+                        },
+                        {
+                            "name": "priority",
+                            "value": "u=1, i"
+                        },
+                        {
+                            "name": "referer",
+                            "value": "https://antword.com/signin?fr=%2Fquery"
+                        },
+                        {
+                            "name": "sec-ch-ua",
+                            "value": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""
+                        },
+                        {
+                            "name": "sec-ch-ua-mobile",
+                            "value": "?0"
+                        },
+                        {
+                            "name": "sec-ch-ua-platform",
+                            "value": "\"macOS\""
+                        },
+                        {
+                            "name": "sec-fetch-dest",
+                            "value": "empty"
+                        },
+                        {
+                            "name": "sec-fetch-mode",
+                            "value": "cors"
+                        },
+                        {
+                            "name": "sec-fetch-site",
+                            "value": "same-origin"
+                        },
+                        {
+                            "name": "user-agent",
+                            "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+                        }
+                    ],
+                    "queryString": [],
+                    "cookies": [],
+                    "bodySize": 0
+                },
+                "response": {
+                    "status": 200,
+                    "statusText": "",
+                    "headers": [
+                        {
+                            "name": "accept-ranges",
+                            "value": "bytes"
+                        },
+                        {
+                            "name": "cache-control",
+                            "value": "public, max-age=600"
+                        },
+                        {
+                            "name": "content-length",
+                            "value": "14602"
+                        },
+                        {
+                            "name": "content-type",
+                            "value": "text/yaml; charset=UTF-8"
+                        },
+                        {
+                            "name": "date",
+                            "value": "Sun, 29 Nov 2026 16:11:01 GMT"
+                        },
+                        {
+                            "name": "etag",
+                            "value": "W/\"390a-19cee6b66b6\""
+                        },
+                        {
+                            "name": "last-modified",
+                            "value": "Sat, 14 Mar 2026 22:15:42 GMT"
+                        },
+                        {
+                            "name": "server",
+                            "value": "nginx/1.20.1"
+                        },
+                        {
+                            "name": "x-powered-by",
+                            "value": "Express"
+                        }
+                    ],
+                    "cookies": [],
+                    "content": {
+                        "size": 14602,
+                        "mimeType": "text/yaml"
+                    },
+                    "redirectURL": "",
+                    "bodySize": -1,
+                    "_transferSize": 14817,
+                    "_error": null
+                },
+                "startedDateTime": "2026-11-29T16:11:00.366Z",
+                "time": 867.0339999953285
+            },
+            {
+                "_resourceType": "xhr",
+                "connection": "443",
+                "request": {
+                    "method": "GET",
+                    "url": "https://antword.com/captcha?rand=1129121100:368",
+                    "headers": [
+                        {
+                            "name": ":authority",
+                            "value": "antword.com"
+                        },
+                        {
+                            "name": ":method",
+                            "value": "GET"
+                        },
+                        {
+                            "name": ":path",
+                            "value": "/captcha?rand=1129121100:368"
+                        },
+                        {
+                            "name": ":scheme",
+                            "value": "https"
+                        },
+                        {
+                            "name": "accept",
+                            "value": "*/*"
+                        },
+                        {
+                            "name": "accept-encoding",
+                            "value": "gzip, deflate, br, zstd"
+                        },
+                        {
+                            "name": "accept-language",
+                            "value": "zh-CN,zh;q=0.9,en-US;q=0.8,en-GB;q=0.7,en;q=0.6"
+                        },
+                        {
+                            "name": "cache-control",
+                            "value": "no-cache"
+                        },
+                        {
+                            "name": "content-type",
+                            "value": "application/json"
+                        },
+                        {
+                            "name": "pragma",
+                            "value": "no-cache"
+                        },
+                        {
+                            "name": "priority",
+                            "value": "u=1, i"
+                        },
+                        {
+                            "name": "referer",
+                            "value": "https://antword.com/signin?fr=%2Fquery"
+                        },
+                        {
+                            "name": "sec-ch-ua",
+                            "value": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""
+                        },
+                        {
+                            "name": "sec-ch-ua-mobile",
+                            "value": "?0"
+                        },
+                        {
+                            "name": "sec-ch-ua-platform",
+                            "value": "\"macOS\""
+                        },
+                        {
+                            "name": "sec-fetch-dest",
+                            "value": "empty"
+                        },
+                        {
+                            "name": "sec-fetch-mode",
+                            "value": "cors"
+                        },
+                        {
+                            "name": "sec-fetch-site",
+                            "value": "same-origin"
+                        },
+                        {
+                            "name": "user-agent",
+                            "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+                        }
+                    ],
+                    "queryString": [
+                        {
+                            "name": "rand",
+                            "value": "1129121100:368"
+                        }
+                    ],
+                    "cookies": [],
+                    "bodySize": 0
+                },
+                "response": {
+                    "status": 200,
+                    "statusText": "",
+                    "headers": [
+                        {
+                            "name": "access-control-allow-headers",
+                            "value": "Content-Type, X-Requested-With"
+                        },
+                        {
+                            "name": "access-control-allow-methods",
+                            "value": "GET, POST, OPTIONS"
+                        },
+                        {
+                            "name": "access-control-allow-origin",
+                            "value": "*"
+                        },
+                        {
+                            "name": "content-length",
+                            "value": "9343"
+                        },
+                        {
+                            "name": "content-type",
+                            "value": "image/svg+xml; charset=utf-8"
+                        },
+                        {
+                            "name": "date",
+                            "value": "Sun, 29 Nov 2026 16:11:01 GMT"
+                        },
+                        {
+                            "name": "etag",
+                            "value": "W/\"247f-w4EbkUqjvh7FSlxDhpPy0mF2gQc\""
+                        },
+                        {
+                            "name": "server",
+                            "value": "nginx/1.20.1"
+                        },
+                        {
+                            "name": "x-powered-by",
+                            "value": "Express"
+                        }
+                    ],
+                    "cookies": [],
+                    "content": {
+                        "size": 9343,
+                        "mimeType": "image/svg+xml"
+                    },
+                    "redirectURL": "",
+                    "bodySize": -1,
+                    "_transferSize": 9606,
+                    "_error": null
+                },
+                "startedDateTime": "2026-11-29T16:11:00.368Z"
+            },
+            {
+                "_resourceType": "xhr",
+                "connection": "443",
+                "request": {
+                    "method": "POST",
+                    "url": "https://antword.com/ue_api/internal/user_login",
+                    "headers": [
+                        {
+                            "name": ":authority",
+                            "value": "antword.com"
+                        },
+                        {
+                            "name": ":method",
+                            "value": "POST"
+                        },
+                        {
+                            "name": ":path",
+                            "value": "/ue_api/internal/user_login"
+                        },
+                        {
+                            "name": ":scheme",
+                            "value": "https"
+                        },
+                        {
+                            "name": "accept",
+                            "value": "*/*"
+                        },
+                        {
+                            "name": "accept-encoding",
+                            "value": "gzip, deflate, br, zstd"
+                        },
+                        {
+                            "name": "accept-language",
+                            "value": "zh-CN,zh;q=0.9,en-US;q=0.8,en-GB;q=0.7,en;q=0.6"
+                        },
+                        {
+                            "name": "cache-control",
+                            "value": "no-cache"
+                        },
+                        {
+                            "name": "content-length",
+                            "value": "88"
+                        },
+                        {
+                            "name": "content-type",
+                            "value": "application/json"
+                        },
+                        {
+                            "name": "origin",
+                            "value": "https://antword.com"
+                        },
+                        {
+                            "name": "pragma",
+                            "value": "no-cache"
+                        },
+                        {
+                            "name": "priority",
+                            "value": "u=1, i"
+                        },
+                        {
+                            "name": "referer",
+                            "value": "https://antword.com/signin?fr=%2Fquery"
+                        },
+                        {
+                            "name": "sec-ch-ua",
+                            "value": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""
+                        },
+                        {
+                            "name": "sec-ch-ua-mobile",
+                            "value": "?0"
+                        },
+                        {
+                            "name": "sec-ch-ua-platform",
+                            "value": "\"macOS\""
+                        },
+                        {
+                            "name": "sec-fetch-dest",
+                            "value": "empty"
+                        },
+                        {
+                            "name": "sec-fetch-mode",
+                            "value": "cors"
+                        },
+                        {
+                            "name": "sec-fetch-site",
+                            "value": "same-origin"
+                        },
+                        {
+                            "name": "user-agent",
+                            "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+                        }
+                    ],
+                    "queryString": [],
+                    "cookies": [],
+                    "bodySize": 88,
+                    "postData": {
+                        "mimeType": "application/json",
+                        "text": "{\"username\":\"111111111\",\"password\":\"bbb8aae57c104cda40c93843ad5e6db8\",\"randcode\":\"1111\"}"
+                    }
+                },
+                "response": {
+                    "status": 200,
+                    "statusText": "",
+                    "headers": [
+                        {
+                            "name": "access-control-allow-headers",
+                            "value": "Content-Type, X-Requested-With"
+                        },
+                        {
+                            "name": "access-control-allow-methods",
+                            "value": "GET, POST, OPTIONS"
+                        },
+                        {
+                            "name": "access-control-allow-origin",
+                            "value": "*"
+                        },
+                        {
+                            "name": "content-length",
+                            "value": "170"
+                        },
+                        {
+                            "name": "content-type",
+                            "value": "application/json; charset=utf-8"
+                        },
+                        {
+                            "name": "date",
+                            "value": "Sun, 29 Nov 2026 16:11:16 GMT"
+                        },
+                        {
+                            "name": "etag",
+                            "value": "W/\"aa-lfiXXx7LqGDZ6eO41q44HWjnA44\""
+                        },
+                        {
+                            "name": "server",
+                            "value": "nginx/1.20.1"
+                        },
+                        {
+                            "name": "x-powered-by",
+                            "value": "Express"
+                        }
+                    ],
+                    "cookies": [],
+                    "content": {
+                        "size": 170,
+                        "mimeType": "application/json",
+                        "text": "{\"username\":\"111111111\",\"password\":\"bbb8aae57c104cda40c93843ad5e6db8\",\"randcode\":\"1111\"}"
+                    },
+                    "redirectURL": "",
+                    "bodySize": -1,
+                    "_transferSize": 413,
+                    "_error": null
+                },
+                "startedDateTime": "2026-11-29T16:11:16.513Z"
+            }
+        ]
+    },
+    "tm": 1795970563146,
+    "ts": "2026-11-29 16:42:43"
+}

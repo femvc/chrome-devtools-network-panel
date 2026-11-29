@@ -69,7 +69,10 @@
               </thead>
               <tbody id="requestRows"></tbody>
             </table>
-            <div class="empty hidden" id="emptyState">No requests match the current filter</div>
+            <div class="empty hidden" id="emptyState">
+              <span class="empty-mark" aria-hidden="true">⌕</span>
+              <span class="empty-message">No requests</span>
+            </div>
           </div>
         </section>
         <div class="resize-handle" id="resizeHandle" role="separator" aria-label="Resize request and details panels" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="70" tabindex="0"></div>
@@ -280,7 +283,7 @@
           this.rows.innerHTML = visibleRequests
             .map(({ request, index }) => this.renderRow(request, index, selectedIndex))
             .join('')
-          this.emptyState.classList.toggle('hidden', visibleRequests.length > 0)
+          this.updateEmptyState(visibleRequests.length > 0)
         }
 
         getVisibleRequests(requests, startIndex, { query = '', invert = false, type = 'All' }) {
@@ -304,7 +307,14 @@
               visibleRequests.map(({ request, index }) => this.renderRow(request, index, -1)).join(''),
             )
           }
-          this.emptyState.classList.toggle('hidden', this.rows.children.length > 0)
+          this.updateEmptyState(this.rows.children.length > 0)
+        }
+
+        updateEmptyState(hasVisibleRows) {
+          this.emptyState.classList.toggle('hidden', hasVisibleRows)
+          this.emptyState.querySelector('.empty-message').textContent = this.requests.length
+            ? 'No requests match the current filter'
+            : 'No requests'
         }
 
         escapeHtml(value) {

@@ -261,6 +261,7 @@
       }
 
       .table-scroll {
+        position: relative;
         overflow: auto;
         flex: 1;
       }
@@ -556,9 +557,33 @@
       }
 
       .empty {
-        padding: 24px;
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
         color: #8a8179;
+        background: rgb(255 255 255 / 92%);
         text-align: center;
+        pointer-events: none;
+      }
+
+      .empty-mark {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        color: var(--orange);
+        font-size: 26px;
+        line-height: 1;
+      }
+
+      .empty-message {
+        font-size: 13px;
       }
 
       .info-grid {
