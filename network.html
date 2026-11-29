@@ -96,179 +96,7 @@
       </div>
     </div>
     <script>
-      let requests = [
-        {
-          name: 'manifest.json',
-          path: '/_/BardChatUi/manifest.json',
-          status: '(blocked:csp)',
-          type: '',
-          size: '0.0 kB',
-          time: '0 ms',
-          kind: 'Manifest',
-          fileType: 'file-manifest',
-          error: true,
-        },
-        {
-          name: 'manifest.json',
-          path: '/_/BardChatUi/manifest.json',
-          status: '(blocked:csp)',
-          type: '',
-          size: '0.0 kB',
-          time: '0 ms',
-          kind: 'Manifest',
-          fileType: 'file-manifest',
-        },
-        {
-          name: 'cspreport',
-          path: '/_/BardChatUi/cspreport',
-          status: '204',
-          type: 'text/html',
-          size: '0.0 kB',
-          time: '95 ms',
-          kind: 'Other',
-          fileType: 'file-document',
-        },
-        {
-          name: 'file-attachment-B5OYnBEW.js',
-          path: '/assets/file-attachment-B5OYnBEW.js',
-          status: '200',
-          type: 'script',
-          size: '4.4 kB',
-          time: '43 ms',
-          kind: 'JS',
-          fileType: 'file-script',
-        },
-        {
-          name: 'UsageMeter-dhxuhZgm.css',
-          path: '/assets/UsageMeter-dhxuhZgm.css',
-          status: '200',
-          type: 'stylesheet',
-          size: '2.6 kB',
-          time: '41 ms',
-          kind: 'CSS',
-          fileType: 'file-stylesheet',
-        },
-        {
-          name: 'ComposerProviders-BloHy50...',
-          path: '/assets/ComposerProviders-BloHy50.css',
-          status: '200',
-          type: 'stylesheet',
-          size: '3.3 kB',
-          time: '40 ms',
-          kind: 'CSS',
-          fileType: 'file-stylesheet',
-        },
-        {
-          name: 'NewChatOptions-D1TXvkM....css',
-          path: '/assets/NewChatOptions-D1TXvkM.css',
-          status: '200',
-          type: 'stylesheet',
-          size: '2.6 kB',
-          time: '41 ms',
-          kind: 'CSS',
-          fileType: 'file-stylesheet',
-        },
-        {
-          name: 'EmbeddedChat-DyO8v9xk.css',
-          path: '/assets/EmbeddedChat-DyO8v9xk.css',
-          status: '200',
-          type: 'stylesheet',
-          size: '3.9 kB',
-          time: '39 ms',
-          kind: 'CSS',
-          fileType: 'file-stylesheet',
-        },
-        {
-          name: 'collect',
-          path: '/github/collect',
-          status: '204',
-          type: 'ping',
-          size: '0.5 kB',
-          time: '72 ms',
-          kind: 'Other',
-          fileType: 'file-ping',
-        },
-        {
-          name: 'm=nGS0Pc?wl=BardChatUi.OdN0XxKvxzQ...',
-          path: '/_/BardChatUi/data',
-          status: '200',
-          type: 'fetch',
-          size: '1.8 kB',
-          time: '118 ms',
-          kind: 'Fetch/XHR',
-          fileType: 'file-json',
-        },
-        {
-          name: 'log?format=json&hasfast=true&authuser=0',
-          path: '/genai/log?format=json&hasfast=true&aa=%2Fkk',
-          status: '200',
-          type: 'fetch',
-          size: '0.8 kB',
-          time: '62 ms',
-          kind: 'Fetch/XHR',
-          fileType: 'file-json',
-        },
-        {
-          name: 'log?format=json&hasfast=true&authuser=0',
-          path: '/genai/log?format=json&hasfast=true',
-          status: '200',
-          type: 'fetch',
-          size: '0.7 kB',
-          time: '57 ms',
-          kind: 'Fetch/XHR',
-          fileType: 'file-json',
-        },
-        {
-          name: 'log?format=json&hasfast=true&authuser=0&...',
-          path: '/genai/log?format=json&hasfast=true',
-          status: '200',
-          type: 'fetch',
-          size: '0.9 kB',
-          time: '61 ms',
-          kind: 'wasm',
-          fileType: 'file-wasm',
-        },
-        {
-          name: 'channel?VER=8&gsessionid=PMAPqDFSBvC...',
-          path: '/channel?VER=8&gsessionid=...',
-          status: '200',
-          type: 'websocket',
-          size: '0.0 kB',
-          time: 'Pending',
-          kind: 'Socket',
-          fileType: 'file-websocket',
-        },
-        {
-          name: 'refreshCreds?key=AIzaSyBWW50ghQ5qHpM...',
-          path: '/refreshCreds?key=...',
-          status: '200',
-          type: 'fetch',
-          size: '0.4 kB',
-          time: '84 ms',
-          kind: 'Fetch/XHR',
-          fileType: 'file-json',
-        },
-        {
-          name: 'log?format=json&hasfast=true&authuser=0',
-          path: '/genai/log?format=json&hasfast=true',
-          status: '200',
-          type: 'fetch',
-          size: '0.6 kB',
-          time: '59 ms',
-          kind: 'Fetch/XHR',
-          fileType: 'file-json',
-        },
-        {
-          name: 'log?format=json&hasfast=true&authuser=0',
-          path: '/genai/log?format=json&hasfast=true',
-          status: '200',
-          type: 'image',
-          size: '0.6 kB',
-          time: '59 ms',
-          kind: 'image',
-          fileType: 'file-image',
-        },
-      ]
+      let requests = []
       class RequestTable {
         constructor({ requests, onSelect }) {
           this.requests = requests
@@ -358,7 +186,7 @@
       class RequestDetails {
         constructor({ requests }) {
           this.requests = requests
-          this.selectedIndex = 12
+          this.selectedIndex = -1
           this.activeTab = 'Payload'
           this.queryView = 'parsed'
           this.queryEncoding = 'decoded'
@@ -534,7 +362,10 @@
         }
 
         renderTab() {
-          const request = this.requests[this.selectedIndex] || { path: '', status: '' }
+          const request = this.requests[this.selectedIndex]
+          if (!request) {
+            return this.section('Request details', '<div class="empty-detail">Select a request to view details</div>')
+          }
           if (this.activeTab === 'Payload') return this.renderPayload(request)
           if (this.activeTab === 'Headers') return this.renderHeadersTab(request)
           if (this.activeTab === 'Preview') return this.renderResponseTab(request, true)
@@ -589,7 +420,7 @@
       class NetworkPanel {
         constructor({ requests }) {
           this.requests = requests
-          this.selectedIndex = 12
+          this.selectedIndex = -1
           this.activeType = 'All'
           this.requestPane = document.getElementById('requestPane')
           this.detailPane = document.getElementById('detailPane')
