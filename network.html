@@ -549,7 +549,7 @@
         }
 
         async fetchProjectItems(projectId) {
-          const data = await this.postJson(`http://localhost/chrome-devtools-db/read.php?pid=${encodeURIComponent(projectId)}`, { token_key: '123456' })
+          const data = await this.postJson(`/db/read.php?pid=${encodeURIComponent(projectId)}`, { token_key: '123456' })
           const items = data?.result?.items
           if (!data?.success || !Array.isArray(items)) {
             throw new Error('Unexpected response format: expected result.items')
