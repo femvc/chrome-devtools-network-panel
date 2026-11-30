@@ -16,7 +16,9 @@
         <label for="projectId">Project ID</label>
         <input id="projectId" name="pid" type="text" placeholder="Project ID" autocomplete="off" value="gopick.cc" required />
         <button class="project-submit" type="submit">Submit</button>
-        <label class="auto-flush"><input id="autoFlush" type="checkbox" /> Auto Flush</label>
+        <label class="auto-flush"><input id="autoFlush" type="checkbox" /> <span id="autoFlushLabel">Auto Flush</span></label>
+        <label class="table-column-toggle"><input id="showDateColumn" type="checkbox" checked /> 日期</label>
+        <label class="table-column-toggle"><input id="showTimeColumn" type="checkbox" checked /> 时间</label>
         <span class="project-status" id="projectStatus" role="status" aria-live="polite"></span>
       </form>
       <div class="filter-toolbar-row">
@@ -48,21 +50,25 @@
       <div class="workspace">
         <section class="request-pane" id="requestPane">
           <div class="table-scroll" id="requestList" tabindex="0" aria-label="Request list. Use the up and down arrow keys to navigate.">
-            <table>
+            <table id="requestTable">
               <colgroup>
-                <col style="min-width: 120px">
-                <col style="width: 60px">
-                <col style="width: 62px">
-                <col style="width: 78px">
-                <col style="width: 83px;">
+                <col class="date-column" style="width: 96px" />
+                <col class="time-column" style="width: 82px" />
+                <col class="url-column" />
+                <col style="width: 76px" />
+                <col style="width: 78px" />
+                <col style="width: 80px" />
+                <col style="width: 82px" />
               </colgroup>
               <thead>
                 <tr>
+                  <th class="date-cell">Date</th>
+                  <th class="time-cell">Time</th>
                   <th>Request URL</th>
                   <th>Status</th>
                   <th>Method</th>
                   <th>Size</th>
-                  <th>Time</th>
+                  <th>Duration</th>
                 </tr>
               </thead>
               <tbody id="requestRows"></tbody>
@@ -133,7 +139,7 @@
             .filter(({ request }) => {
               const matchesType = type === 'All' || request.kind === type
               const matchesQuery = !normalizedQuery ||
-                [request.name, request.displayUrl, request.path, request.status, request.method, request.type, request.size, request.time]
+                [request.name, request.displayUrl, request.path, request.status, request.method, request.type, request.date, request.requestTime, request.size, request.time]
                   .join(' ').toLowerCase().includes(normalizedQuery)
               return invert ? !(matchesType && matchesQuery) : matchesType && matchesQuery
             })
@@ -153,7 +159,12 @@
         }
 
         renderFillerRow() {
-          return '<tr class="table-filler" aria-hidden="true"><td></td><td></td><td></td><td></td><td></td></tr>'
+          return '<tr class="table-filler" aria-hidden="true"><td class="date-cell"></td><td class="time-cell"></td><td></td><td></td><td></td><td></td><td></td></tr>'
+        }
+
+        setColumnVisibility({ showDate, showTime }) {
+          this.table.classList.toggle('hide-date', !showDate)
+          this.table.classList.toggle('hide-time', !showTime)
         }
 
         fillRemainingHeight() {
@@ -191,8 +202,10 @@
           const displayUrl = this.escapeHtml(request.displayUrl || request.path || request.name)
           const status = this.escapeHtml(request.status)
           const method = this.escapeHtml(request.method || '—')
+          const date = this.escapeHtml(request.date || '—')
+          const requestTime = this.escapeHtml(request.requestTime || '—')
           const size = this.escapeHtml(request.size)
-          const time = this.escapeHtml(request.time)
+          const duration = this.escapeHtml(request.time)
           const nameCell = request.error
             ? `<i class="app-icon" name="cross-circle-filled"><span></span></i><span class="status-error">${displayUrl}</span>`
             : `<i class="app-icon" name="${this.escapeHtml(request.fileType || 'file-document')}"><span></span></i><span>${displayUrl}</span>`
@@ -203,9 +216,11 @@
               : 'status-neutral'
 
           return `<tr data-index="${index}" class="${index === selectedIndex ? 'selected' : ''}">
+            <td class="date-cell">${date}</td>
+            <td class="time-cell">${requestTime}</td>
             <td title="${displayUrl}"><div class="name-cell">${nameCell}</div></td>
             <td class="${statusClass}">${status}</td>
-            <td>${method}</td><td class="right">${size}</td><td class="right">${time}</td>
+            <td>${method}</td><td class="right">${size}</td><td class="right">${duration}</td>
           </tr>`
         }
 
@@ -562,8 +577,14 @@
           this.projectForm = document.getElementById('projectForm')
           this.projectIdInput = document.getElementById('projectId')
           this.autoFlushInput = document.getElementById('autoFlush')
+          this.autoFlushLabel = document.getElementById('autoFlushLabel')
+          this.showDateColumnInput = document.getElementById('showDateColumn')
+          this.showTimeColumnInput = document.getElementById('showTimeColumn')
           this.projectStatus = document.getElementById('projectStatus')
           this.autoFlushTimer = null
+          this.autoFlushCountdownTimer = null
+          this.nextAutoFlushAt = null
+          this.autoFlushGeneration = 0
           this.activeProjectId = ''
           this.requestVersion = 0
           this.seenRequestIds = new Set()
@@ -571,6 +592,10 @@
           this.table = new RequestTable({
             requests,
             onSelect: (index) => this.selectRequest(index),
+          })
+          this.table.setColumnVisibility({
+            showDate: this.showDateColumnInput.checked,
+            showTime: this.showTimeColumnInput.checked,
           })
           this.details = new RequestDetails({ requests })
           this.bindEvents()
@@ -607,6 +632,8 @@
             }
             this.startAutoFlush()
           })
+          this.showDateColumnInput.addEventListener('change', () => this.updateColumnVisibility())
+          this.showTimeColumnInput.addEventListener('change', () => this.updateColumnVisibility())
           this.filters.addEventListener('click', (event) => {
             const button = event.target.closest('button[data-type]')
             if (!button) return
@@ -625,6 +652,13 @@
             const isHidden = this.detailPane.classList.toggle('hidden')
             this.requestPane.classList.toggle('full', isHidden)
             this.workspace.classList.toggle('detail-hidden', isHidden)
+          })
+        }
+
+        updateColumnVisibility() {
+          this.table.setColumnVisibility({
+            showDate: this.showDateColumnInput.checked,
+            showTime: this.showTimeColumnInput.checked,
           })
         }
 
@@ -714,7 +748,16 @@
           const lastSegment = url.pathname.split('/').filter(Boolean).pop() || url.hostname || request.url || '(unknown)'
           const mimeType = response.content?.mimeType || ''
           const transferSize = response._transferSize ?? response.content?.size
-          const timestamp = Date.parse(item.startedDateTime || '') || 0
+          const parsedTimestamp = Date.parse(item.startedDateTime || '')
+          const timestamp = Number.isFinite(parsedTimestamp) ? parsedTimestamp : null
+          const startedAt = timestamp === null ? null : new Date(timestamp)
+          const pad = (value) => String(value).padStart(2, '0')
+          const startedDate = startedAt
+            ? `${startedAt.getFullYear()}-${pad(startedAt.getMonth() + 1)}-${pad(startedAt.getDate())}`
+            : '—'
+          const startedTime = startedAt
+            ? `${pad(startedAt.getHours())}:${pad(startedAt.getMinutes())}:${pad(startedAt.getSeconds())}`
+            : '—'
           const statusCode = response.status ?? 0
           const hasError = Boolean(response._error || item.error || statusCode === 0)
           return {
@@ -724,6 +767,8 @@
             status: hasError ? '(failed)' : String(statusCode),
             type: resourceType || mimeType,
             method: request.method || '—',
+            date: startedDate,
+            requestTime: startedTime,
             size: Number.isFinite(Number(transferSize))
               ? `${(Number(transferSize) / 1024).toFixed(1)} kB`
               : '—',
@@ -777,14 +822,47 @@
             return
           }
           this.setProjectStatus('Auto Flush is on. Checking every 3 seconds.')
-          this.autoFlushTimer = window.setInterval(() => this.flushNewRequests(), 3000)
+          this.nextAutoFlushAt = Date.now() + 3000
+          this.updateAutoFlushCountdown()
+          this.autoFlushCountdownTimer = window.setInterval(() => this.updateAutoFlushCountdown(), 250)
+          this.scheduleAutoFlush()
+        }
+
+        updateAutoFlushCountdown() {
+          if (!this.autoFlushInput.checked || this.nextAutoFlushAt === null) {
+            this.autoFlushLabel.textContent = 'Auto Flush'
+            return
+          }
+          const secondsRemaining = Math.max(0, Math.ceil((this.nextAutoFlushAt - Date.now()) / 1000))
+          this.autoFlushLabel.textContent = `Auto Flush (${secondsRemaining}s)`
+        }
+
+        scheduleAutoFlush() {
+          if (!this.autoFlushInput.checked || !this.activeProjectId || this.nextAutoFlushAt === null) return
+          const generation = this.autoFlushGeneration
+          const delay = Math.max(0, this.nextAutoFlushAt - Date.now())
+          this.autoFlushTimer = window.setTimeout(async () => {
+            this.autoFlushTimer = null
+            await this.flushNewRequests()
+            if (generation !== this.autoFlushGeneration || !this.autoFlushInput.checked || !this.activeProjectId) return
+            this.nextAutoFlushAt = Date.now() + 3000
+            this.updateAutoFlushCountdown()
+            this.scheduleAutoFlush()
+          }, delay)
         }
 
         stopAutoFlush() {
+          this.autoFlushGeneration++
           if (this.autoFlushTimer !== null) {
-            window.clearInterval(this.autoFlushTimer)
+            window.clearTimeout(this.autoFlushTimer)
             this.autoFlushTimer = null
           }
+          if (this.autoFlushCountdownTimer !== null) {
+            window.clearInterval(this.autoFlushCountdownTimer)
+            this.autoFlushCountdownTimer = null
+          }
+          this.nextAutoFlushAt = null
+          if (this.autoFlushLabel) this.autoFlushLabel.textContent = 'Auto Flush'
         }
 
         async flushNewRequests() {

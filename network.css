@@ -90,6 +90,18 @@
         margin-left: 4px;
       }
 
+      .table-column-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+
+      .table-column-toggle input {
+        margin: 0;
+        accent-color: var(--orange);
+      }
+
       .project-status {
         min-width: 0;
         margin-left: auto;
@@ -277,7 +289,15 @@
       .table-scroll table {
         border-collapse: collapse;
         width: 100%;
+        min-width: 650px;
         table-layout: fixed;
+      }
+
+      #requestTable.hide-date .date-column,
+      #requestTable.hide-date .date-cell,
+      #requestTable.hide-time .time-column,
+      #requestTable.hide-time .time-cell {
+        display: none;
       }
 
       thead {
