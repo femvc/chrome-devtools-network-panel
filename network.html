@@ -462,7 +462,7 @@
           this.autoFlushTimer = null
           this.activeProjectId = ''
           this.requestVersion = 0
-          this.seenRequestKeys = new Set()
+          this.seenRequestIds = new Set()
           this.restoreProjectId()
           this.table = new RequestTable({
             requests,
@@ -536,18 +536,29 @@
           } catch (error) {
             throw new Error(`HTTP ${response.status}: server returned invalid JSON\n${text}`)
           }
-          output.textContent = JSON.stringify(data, null, 2)
-          status.textContent = `HTTP ${response.status}${response.ok ? ' · 请求完成' : ' · 请求失败'}`
-          status.classList.toggle('error', !response.ok)
+          // output.textContent = JSON.stringify(data, null, 2)
+          // status.textContent = `HTTP ${response.status}${response.ok ? ' · 请求完成' : ' · 请求失败'}`
+          // status.classList.toggle('error', !response.ok)
+          return data
         }
 
         async fetchProjectItems(projectId) {
-          const data = await this.postJson(`http://localhost/chrome-devtools-db/read.php?pid=${encodeURIComponent(projectId)}`, { token_key: tokenKey, record })
+          const data = await this.postJson(`http://localhost/chrome-devtools-db/read.php?pid=${encodeURIComponent(projectId)}`, { token_key: '123456' })
           const items = data?.result?.items
           if (!data?.success || !Array.isArray(items)) {
             throw new Error('Unexpected response format: expected result.items')
           }
-          return items.map((item) => this.toRequest(item)).sort((a, b) => a.timestamp - b.timestamp)
+          const requests = items.map((item) => this.toRequest(item))
+          return this.deduplicateRequests(requests).sort((a, b) => a.timestamp - b.timestamp)
+        }
+
+        deduplicateRequests(requests) {
+          const seenIds = new Set()
+          return requests.filter((request) => {
+            if (seenIds.has(request.requestId)) return false
+            seenIds.add(request.requestId)
+            return true
+          })
         }
 
         restoreProjectId() {
@@ -567,6 +578,8 @@
         }
 
         toRequest(item) {
+          const requestId = typeof item.request_id === 'string' ? item.request_id.trim() : ''
+          if (!requestId) throw new Error('Response item is missing a string request_id')
           const request = item.request || {}
           const response = item.response || {}
           const resourceType = String(item._resourceType || '').toLowerCase()
@@ -598,8 +611,6 @@
           const timestamp = Date.parse(item.startedDateTime || '') || 0
           const statusCode = response.status ?? 0
           const hasError = Boolean(response._error || item.error || statusCode === 0)
-          const requestKey = `${item.startedDateTime || JSON.stringify(item)}|${request.method || 'GET'}|${request.url || ''}`
-
           return {
             name: `${lastSegment}${url.search}`,
             path,
@@ -613,7 +624,7 @@
             fileType,
             error: hasError,
             timestamp,
-            requestKey,
+            requestId,
             source: item,
           }
         }
@@ -638,7 +649,7 @@
             const newRequests = await this.fetchProjectItems(projectId)
             if (version !== this.requestVersion) return
             this.requests.splice(0, this.requests.length, ...newRequests)
-            this.seenRequestKeys = new Set(newRequests.map((request) => request.requestKey))
+            this.seenRequestIds = new Set(newRequests.map((request) => request.requestId))
             this.selectedIndex = newRequests.length ? 0 : -1
             this.activeProjectId = projectId
             this.render()
@@ -676,11 +687,11 @@
             const received = await this.fetchProjectItems(this.activeProjectId)
             if (version !== this.requestVersion) return
             const additions = received
-              .filter((request) => !this.seenRequestKeys.has(request.requestKey))
+              .filter((request) => !this.seenRequestIds.has(request.requestId))
               .sort((a, b) => a.timestamp - b.timestamp)
             if (!additions.length) return
 
-            additions.forEach((request) => this.seenRequestKeys.add(request.requestKey))
+            additions.forEach((request) => this.seenRequestIds.add(request.requestId))
             const startIndex = this.requests.length
             this.requests.push(...additions)
             this.table.appendRequests(additions, startIndex, {
