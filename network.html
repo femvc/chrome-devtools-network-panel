@@ -116,6 +116,7 @@
         }
 
         render({ query = '', invert = false, type = 'All', selectedIndex = -1 }) {
+          this.selectedIndex = selectedIndex
           const visibleRequests = this.getVisibleRequests(this.requests, 0, { query, invert, type })
 
           this.rows.innerHTML = visibleRequests
@@ -173,6 +174,13 @@
             : 'No requests'
         }
 
+        select(index) {
+          this.selectedIndex = index
+          this.rows.querySelectorAll('tr[data-index]').forEach((row) => {
+            row.classList.toggle('selected', Number(row.dataset.index) === index)
+          })
+        }
+
         escapeHtml(value) {
           return String(value ?? '').replace(/[&<>"']/g, (character) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -205,10 +213,27 @@
           this.rows.addEventListener('click', (event) => {
             const row = event.target.closest('tr[data-index]')
             if (!row) return
-            this.onSelect(Number(row.dataset.index))
+            if (this.hasTextSelectionInRow(row)) return
+
+            const index = Number(row.dataset.index)
+            if (index === this.selectedIndex) {
+              this.scrollContainer.focus({ preventScroll: true })
+              return
+            }
+            this.onSelect(index)
             this.scrollContainer.focus({ preventScroll: true })
           })
           this.scrollContainer.addEventListener('keydown', (event) => this.handleKeydown(event))
+        }
+
+        hasTextSelectionInRow(row) {
+          const selection = window.getSelection()
+          return Boolean(
+            selection &&
+            !selection.isCollapsed &&
+            selection.toString().trim() &&
+            selection.containsNode(row, true),
+          )
         }
 
         handleKeydown(event) {
@@ -563,7 +588,8 @@
 
         selectRequest(index) {
           this.selectedIndex = index
-          this.render()
+          this.table.select(index)
+          this.details.select(index)
         }
 
         bindEvents() {
