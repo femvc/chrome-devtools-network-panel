@@ -487,6 +487,7 @@
         background: transparent;
         color: var(--muted);
         cursor: pointer;
+        position: relative;
       }
 
       .request-url-copy:hover {
@@ -496,6 +497,28 @@
       .request-url-copy svg {
         width: 14px;
         height: 14px;
+      }
+
+      .request-url-copy::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 4px 8px;
+        border-radius: 4px;
+        background: #222;
+        color: #fff;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+
+      .request-url-copy:hover::after,
+      .request-url-copy:focus-visible::after {
+        opacity: 1;
       }
 
       .detail-content {

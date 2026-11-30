@@ -89,7 +89,7 @@
           </div>
           <div class="request-url-display" id="requestUrlDisplay">
             <span class="request-url-text" id="requestUrlText" aria-label="Selected request URL"></span>
-            <button class="request-url-copy" id="copyRequestUrl" type="button" title="Copy URL" aria-label="Copy URL">
+            <button class="request-url-copy" id="copyRequestUrl" type="button" data-tooltip="Copy URL" aria-label="Copy URL">
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <rect x="5" y="2.5" width="8" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2" />
                 <path d="M3 5v8.2c0 .4.3.8.8.8H10" fill="none" stroke="currentColor" stroke-width="1.2" />
@@ -513,15 +513,15 @@
               }
             }
             if (!copied) throw new Error('Copy failed')
-            this.copyRequestUrlButton.title = 'Copied'
+            this.copyRequestUrlButton.dataset.tooltip = 'Copied'
             this.copyRequestUrlButton.setAttribute('aria-label', 'Copied')
             clearTimeout(this.copyFeedbackTimer)
             this.copyFeedbackTimer = window.setTimeout(() => {
-              this.copyRequestUrlButton.title = 'Copy URL'
+              this.copyRequestUrlButton.dataset.tooltip = 'Copy URL'
               this.copyRequestUrlButton.setAttribute('aria-label', 'Copy URL')
             }, 1200)
           } catch (error) {
-            this.copyRequestUrlButton.title = 'Unable to copy URL'
+            this.copyRequestUrlButton.dataset.tooltip = 'Unable to copy URL'
             this.copyRequestUrlButton.setAttribute('aria-label', 'Unable to copy URL')
           }
         }
