@@ -523,18 +523,26 @@
           })
         }
 
-        async fetchProjectItems(projectId) {
-          const response = await fetch(`/xhr.json?pid=${encodeURIComponent(projectId)}`, {
-            cache: 'no-store',
+        async postJson(endpoint, payload) {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
           })
-          if (!response.ok) throw new Error(`Request failed (${response.status})`)
-          const responseText = await response.text()
+          const text = await response.text()
           let data
           try {
-            data = JSON.parse(responseText)
+            data = JSON.parse(text)
           } catch (error) {
-            data = JSON.parse(responseText.replace(/,\s*([}\]])/g, '$1'))
+            throw new Error(`HTTP ${response.status}: server returned invalid JSON\n${text}`)
           }
+          output.textContent = JSON.stringify(data, null, 2)
+          status.textContent = `HTTP ${response.status}${response.ok ? ' · 请求完成' : ' · 请求失败'}`
+          status.classList.toggle('error', !response.ok)
+        }
+
+        async fetchProjectItems(projectId) {
+          const data = await this.postJson(`http://localhost/chrome-devtools-db/read.php?pid=${encodeURIComponent(projectId)}`, { token_key: tokenKey, record })
           const items = data?.result?.items
           if (!data?.success || !Array.isArray(items)) {
             throw new Error('Unexpected response format: expected result.items')
