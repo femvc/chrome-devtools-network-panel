@@ -438,6 +438,7 @@
             : ''
           this.currentRequestUrl = requestUrl
           this.requestUrlText.textContent = requestUrl || 'No request selected'
+          this.copyRequestUrlButton.style.display = requestUrl ? 'inline-block' : 'none'
           this.requestUrlDisplay.title = requestUrl
           this.content.innerHTML = this.renderTab()
           this.tabBar.querySelectorAll('.tab').forEach((tab) => {
