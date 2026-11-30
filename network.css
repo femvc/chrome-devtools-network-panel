@@ -266,6 +266,12 @@
         overflow: auto;
         flex: 1;
         background-color: #fff;
+        outline: none;
+      }
+
+      .table-scroll:focus-visible {
+        outline: 0px solid var(--orange);
+        outline-offset: -0px;
       }
 
       .table-scroll table {
@@ -448,13 +454,57 @@
         padding: 0 0 20px;
       }
 
+      .request-url-display {
+        flex: none;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px 12px;
+        background: #f8f8f8;
+        color: var(--text);
+        font-size: 12px;
+        line-height: 12px;
+      }
+
+      .request-url-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 2px 0 3px;
+      }
+
+      .request-url-copy {
+        flex: none;
+        width: 20px;
+        height: 15px;
+        display: inline-block;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .request-url-copy:hover {
+        color: #f9b479;
+      }
+
+      .request-url-copy svg {
+        width: 14px;
+        height: 14px;
+      }
+
       .detail-content {
         min-width: 280px;
       }
 
       .section {
         border-bottom: 1px solid var(--line);
-        padding: 8px 10px 9px;
+        padding: 0px 10px 9px;
       }
 
       .section-title {

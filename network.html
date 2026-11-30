@@ -47,20 +47,18 @@
       </div>
       <div class="workspace">
         <section class="request-pane" id="requestPane">
-          <div class="table-scroll">
+          <div class="table-scroll" id="requestList" tabindex="0" aria-label="Request list. Use the up and down arrow keys to navigate.">
             <table>
               <colgroup>
-                <col style="width: 23%" />
-                <col style="width: 29%" />
-                <col style="width: 11%" />
+                <col style="width: 50%" />
+                <col style="width: 12%" />
+                <col style="width: 12%" />
                 <col style="width: 13%" />
-                <col style="width: 12%" />
-                <col style="width: 12%" />
+                <col style="width: 13%" />
               </colgroup>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Path</th>
+                  <th>Request URL</th>
                   <th>Status</th>
                   <th>Method</th>
                   <th>Size</th>
@@ -88,6 +86,15 @@
             <button class="tab" data-tab="Preview">Preview</button>
             <button class="tab" data-tab="Response">Response</button>
             <button class="tab" data-tab="Timing">Timing</button>
+          </div>
+          <div class="request-url-display" id="requestUrlDisplay">
+            <span class="request-url-text" id="requestUrlText" aria-label="Selected request URL"></span>
+            <button class="request-url-copy" id="copyRequestUrl" type="button" title="Copy URL" aria-label="Copy URL">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="5" y="2.5" width="8" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2" />
+                <path d="M3 5v8.2c0 .4.3.8.8.8H10" fill="none" stroke="currentColor" stroke-width="1.2" />
+              </svg>
+            </button>
           </div>
           <div class="detail-scroll">
             <div class="detail-content" id="detailContent"></div>
@@ -130,7 +137,7 @@
             .filter(({ request }) => {
               const matchesType = type === 'All' || request.kind === type
               const matchesQuery = !normalizedQuery ||
-                [request.name, request.path, request.status, request.method, request.type, request.size, request.time]
+                [request.name, request.displayUrl, request.path, request.status, request.method, request.type, request.size, request.time]
                   .join(' ').toLowerCase().includes(normalizedQuery)
               return invert ? !(matchesType && matchesQuery) : matchesType && matchesQuery
             })
@@ -150,7 +157,7 @@
         }
 
         renderFillerRow() {
-          return '<tr class="table-filler" aria-hidden="true"><td></td><td></td><td></td><td></td><td></td><td></td></tr>'
+          return '<tr class="table-filler" aria-hidden="true"><td></td><td></td><td></td><td></td><td></td></tr>'
         }
 
         fillRemainingHeight() {
@@ -178,15 +185,14 @@
         }
 
         renderRow(request, index, selectedIndex) {
-          const name = this.escapeHtml(request.name)
-          const path = this.escapeHtml(request.path)
+          const displayUrl = this.escapeHtml(request.displayUrl || request.path || request.name)
           const status = this.escapeHtml(request.status)
           const method = this.escapeHtml(request.method || '—')
           const size = this.escapeHtml(request.size)
           const time = this.escapeHtml(request.time)
           const nameCell = request.error
-            ? `<i class="app-icon" name="cross-circle-filled"><span></span></i><span class="status-error">${name}</span>`
-            : `<i class="app-icon" name="${this.escapeHtml(request.fileType || 'file-document')}"><span></span></i><span>${name}</span>`
+            ? `<i class="app-icon" name="cross-circle-filled"><span></span></i><span class="status-error">${displayUrl}</span>`
+            : `<i class="app-icon" name="${this.escapeHtml(request.fileType || 'file-document')}"><span></span></i><span>${displayUrl}</span>`
           const statusClass = request.error
             ? 'status-error'
             : request.status === '200'
@@ -194,8 +200,7 @@
               : 'status-neutral'
 
           return `<tr data-index="${index}" class="${index === selectedIndex ? 'selected' : ''}">
-            <td><div class="name-cell">${nameCell}</div></td>
-            <td title="${path}">${path}</td>
+            <td title="${displayUrl}"><div class="name-cell">${nameCell}</div></td>
             <td class="${statusClass}">${status}</td>
             <td>${method}</td><td class="right">${size}</td><td class="right">${time}</td>
           </tr>`
@@ -204,8 +209,30 @@
         bindEvents() {
           this.rows.addEventListener('click', (event) => {
             const row = event.target.closest('tr[data-index]')
-            if (row) this.onSelect(Number(row.dataset.index))
+            if (!row) return
+            this.onSelect(Number(row.dataset.index))
+            this.scrollContainer.focus({ preventScroll: true })
           })
+          this.scrollContainer.addEventListener('keydown', (event) => this.handleKeydown(event))
+        }
+
+        handleKeydown(event) {
+          if (event.altKey || event.ctrlKey || event.metaKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
+          const visibleRows = [...this.rows.querySelectorAll('tr[data-index]')]
+          if (!visibleRows.length) return
+
+          event.preventDefault()
+          const visibleIndexes = visibleRows.map((row) => Number(row.dataset.index))
+          const selectedRowIndex = visibleRows.findIndex((row) => row.classList.contains('selected'))
+          const direction = event.key === 'ArrowDown' ? 1 : -1
+          const nextPosition = selectedRowIndex < 0
+            ? (direction > 0 ? 0 : visibleRows.length - 1)
+            : Math.max(0, Math.min(visibleRows.length - 1, selectedRowIndex + direction))
+          const nextIndex = visibleIndexes[nextPosition]
+
+          this.onSelect(nextIndex)
+          const nextRow = this.rows.querySelector(`tr[data-index="${nextIndex}"]`)
+          nextRow?.scrollIntoView({ block: 'nearest' })
         }
       }
 
@@ -217,6 +244,10 @@
           this.queryView = 'parsed'
           this.queryEncoding = 'decoded'
           this.content = document.getElementById('detailContent')
+          this.requestUrlDisplay = document.getElementById('requestUrlDisplay')
+          this.requestUrlText = document.getElementById('requestUrlText')
+          this.copyRequestUrlButton = document.getElementById('copyRequestUrl')
+          this.currentRequestUrl = ''
           this.tabBar = document.querySelector('.detail-head')
           this.bindEvents()
         }
@@ -406,6 +437,13 @@
         }
 
         render() {
+          const request = this.requests[this.selectedIndex]
+          const requestUrl = request
+            ? request.source?.request?.url || request.displayUrl || request.path || ''
+            : ''
+          this.currentRequestUrl = requestUrl
+          this.requestUrlText.textContent = requestUrl || 'No request selected'
+          this.requestUrlDisplay.title = requestUrl
           this.content.innerHTML = this.renderTab()
           this.tabBar.querySelectorAll('.tab').forEach((tab) => {
             tab.classList.toggle('active', tab.dataset.tab === this.activeTab)
@@ -446,6 +484,46 @@
             this.render()
           })
           this.content.addEventListener('click', (event) => this.handleContentClick(event))
+          this.copyRequestUrlButton.addEventListener('click', () => this.copyRequestUrl())
+        }
+
+        async copyRequestUrl() {
+          if (!this.currentRequestUrl) return
+          try {
+            let copied = false
+            if (navigator.clipboard?.writeText) {
+              try {
+                await navigator.clipboard.writeText(this.currentRequestUrl)
+                copied = true
+              } catch (error) {
+                // Fall back for browsers that deny clipboard permissions.
+              }
+            }
+            if (!copied) {
+              const input = document.createElement('textarea')
+              input.value = this.currentRequestUrl
+              input.style.position = 'fixed'
+              input.style.opacity = '0'
+              document.body.appendChild(input)
+              try {
+                input.select()
+                copied = document.execCommand('copy')
+              } finally {
+                input.remove()
+              }
+            }
+            if (!copied) throw new Error('Copy failed')
+            this.copyRequestUrlButton.title = 'Copied'
+            this.copyRequestUrlButton.setAttribute('aria-label', 'Copied')
+            clearTimeout(this.copyFeedbackTimer)
+            this.copyFeedbackTimer = window.setTimeout(() => {
+              this.copyRequestUrlButton.title = 'Copy URL'
+              this.copyRequestUrlButton.setAttribute('aria-label', 'Copy URL')
+            }, 1200)
+          } catch (error) {
+            this.copyRequestUrlButton.title = 'Unable to copy URL'
+            this.copyRequestUrlButton.setAttribute('aria-label', 'Unable to copy URL')
+          }
         }
       }
 
@@ -549,7 +627,7 @@
         }
 
         async fetchProjectItems(projectId) {
-          const data = await this.postJson(`/db/read.php?pid=${encodeURIComponent(projectId)}`, { token_key: '123456' })
+          const data = await this.postJson(`./db/read.php?pid=${encodeURIComponent(projectId)}`, { token_key: '123456' })
           const items = data?.result?.items
           if (!data?.success || !Array.isArray(items)) {
             throw new Error('Unexpected response format: expected result.items')
@@ -611,6 +689,7 @@
             url = new URL('/', window.location.href)
           }
           const path = `${url.pathname}${url.search}`
+          const displayUrl = `${url.href}`
           const lastSegment = url.pathname.split('/').filter(Boolean).pop() || url.hostname || request.url || '(unknown)'
           const mimeType = response.content?.mimeType || ''
           const transferSize = response._transferSize ?? response.content?.size
@@ -619,6 +698,7 @@
           const hasError = Boolean(response._error || item.error || statusCode === 0)
           return {
             name: `${lastSegment}${url.search}`,
+            displayUrl,
             path,
             status: hasError ? '(failed)' : String(statusCode),
             type: resourceType || mimeType,
