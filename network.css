@@ -462,7 +462,7 @@
         align-items: center;
         gap: 4px;
         font-weight: 600;
-        margin-bottom: 7px;
+        margin-bottom: 0px;
         color: #342d27;
         white-space: nowrap;
         font-size: 14px;
@@ -617,7 +617,7 @@
         display: grid;
         grid-template-columns: 160px 1fr;
         gap: 7px 12px;
-        padding: 8px 18px;
+        padding: 5px 18px 8px;
       }
 
       .info-grid .key {

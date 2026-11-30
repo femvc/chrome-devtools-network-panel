@@ -14,7 +14,7 @@
     <div class="app">
       <form class="project-toolbar" id="projectForm">
         <label for="projectId">Project ID</label>
-        <input id="projectId" name="pid" type="text" placeholder="Project ID" autocomplete="off" required />
+        <input id="projectId" name="pid" type="text" placeholder="Project ID" autocomplete="off" value="gopick.cc" required />
         <button class="project-submit" type="submit">Submit</button>
         <label class="auto-flush"><input id="autoFlush" type="checkbox" /> Auto Flush</label>
         <span class="project-status" id="projectStatus" role="status" aria-live="polite"></span>
@@ -52,8 +52,8 @@
               <colgroup>
                 <col style="width: 23%" />
                 <col style="width: 29%" />
-                <col style="width: 10%" />
-                <col style="width: 14%" />
+                <col style="width: 11%" />
+                <col style="width: 13%" />
                 <col style="width: 12%" />
                 <col style="width: 12%" />
               </colgroup>
@@ -62,7 +62,7 @@
                   <th>Name</th>
                   <th>Path</th>
                   <th>Status</th>
-                  <th>Type</th>
+                  <th>Method</th>
                   <th>Size</th>
                   <th>Time</th>
                 </tr>
@@ -83,8 +83,8 @@
                 <path d="M6.062 15L5 13.938L8.938 10L5 6.062L6.062 5L10 8.938L13.938 5L15 6.062L11.062 10L15 13.938L13.938 15L10 11.062L6.062 15Z" fill="black"/>
               </svg>
             </button>
-            <button class="tab" data-tab="Headers">Headers</button>
-            <button class="tab active" data-tab="Payload">Payload</button>
+            <button class="tab active" data-tab="Headers">Headers</button>
+            <button class="tab" data-tab="Payload">Payload</button>
             <button class="tab" data-tab="Preview">Preview</button>
             <button class="tab" data-tab="Response">Response</button>
             <button class="tab" data-tab="Timing">Timing</button>
@@ -130,7 +130,7 @@
             .filter(({ request }) => {
               const matchesType = type === 'All' || request.kind === type
               const matchesQuery = !normalizedQuery ||
-                [request.name, request.path, request.status, request.type, request.size, request.time]
+                [request.name, request.path, request.status, request.method, request.type, request.size, request.time]
                   .join(' ').toLowerCase().includes(normalizedQuery)
               return invert ? !(matchesType && matchesQuery) : matchesType && matchesQuery
             })
@@ -181,7 +181,7 @@
           const name = this.escapeHtml(request.name)
           const path = this.escapeHtml(request.path)
           const status = this.escapeHtml(request.status)
-          const type = this.escapeHtml(request.type)
+          const method = this.escapeHtml(request.method || '—')
           const size = this.escapeHtml(request.size)
           const time = this.escapeHtml(request.time)
           const nameCell = request.error
@@ -197,7 +197,7 @@
             <td><div class="name-cell">${nameCell}</div></td>
             <td title="${path}">${path}</td>
             <td class="${statusClass}">${status}</td>
-            <td>${type}</td><td class="right">${size}</td><td class="right">${time}</td>
+            <td>${method}</td><td class="right">${size}</td><td class="right">${time}</td>
           </tr>`
         }
 
@@ -213,7 +213,7 @@
         constructor({ requests }) {
           this.requests = requests
           this.selectedIndex = -1
-          this.activeTab = 'Payload'
+          this.activeTab = 'Headers'
           this.queryView = 'parsed'
           this.queryEncoding = 'decoded'
           this.content = document.getElementById('detailContent')
@@ -279,8 +279,7 @@
           return JSON.stringify(postData, null, 2)
         }
 
-        renderQuerySection(request) {
-          const queryParams = this.getQueryParams(request)
+        renderQuerySection(request, queryParams = this.getQueryParams(request)) {
           const source = this.getRawQuery(request, queryParams)
           const queryContent = this.queryView === 'source'
             ? `<pre class="code-view">${this.escapeHtml(this.queryEncoding === 'encoded' ? encodeURIComponent(source) : source)}</pre>`
@@ -301,6 +300,8 @@
 
         renderPayload(request) {
           const { request: rawRequest } = this.getRequestData(request)
+          const method = String(rawRequest.method || 'GET').toUpperCase()
+          const queryParams = this.getQueryParams(request)
           const postData = rawRequest.postData
           let body = '<div class="empty-detail">No request payload</div>'
           if (Array.isArray(postData?.params) && postData.params.length) {
@@ -319,7 +320,12 @@
           const buttons = postData
             ? '<button class="pill-button" data-action="source-payload">View source</button>'
             : ''
-          return this.renderQuerySection(request) + this.section('Request payload', body, buttons)
+          const querySection = this.renderQuerySection(request, queryParams)
+          const payloadSection = this.section('Request payload', body, buttons)
+
+          if (method === 'GET') return querySection
+          if (method === 'POST') return `${queryParams.length ? querySection : ''}${payloadSection}`
+          return querySection
         }
 
         renderHeaders(title, headers) {
@@ -616,6 +622,7 @@
             path,
             status: hasError ? '(failed)' : String(statusCode),
             type: resourceType || mimeType,
+            method: request.method || '—',
             size: Number.isFinite(Number(transferSize))
               ? `${(Number(transferSize) / 1024).toFixed(1)} kB`
               : '—',
