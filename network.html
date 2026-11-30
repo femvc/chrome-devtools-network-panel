@@ -512,7 +512,10 @@
                 input.remove()
               }
             }
-            if (!copied) throw new Error('Copy failed')
+            if (!copied) {
+              console.error('Copy failed')
+              throw new Error('Copy failed')
+            }
             this.copyRequestUrlButton.dataset.tooltip = 'Copied'
             this.copyRequestUrlButton.setAttribute('aria-label', 'Copied')
             clearTimeout(this.copyFeedbackTimer)

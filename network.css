@@ -502,14 +502,19 @@
       .request-url-copy::after {
         content: attr(data-tooltip);
         position: absolute;
-        bottom: 125%;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: 4px 8px;
+        top: 50%;
+        left: calc(100% + 6px);
+        transform: translateY(-50%);
+        z-index: 5;
+        padding: 5px 8px;
+        border: 1px solid var(--line);
         border-radius: 4px;
-        background: #222;
-        color: #fff;
-        font-size: 12px;
+        background: #fffaf7;
+        color: var(--text);
+        box-shadow: 0 2px 6px rgb(33 26 20 / 14%);
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.2;
         white-space: nowrap;
         opacity: 0;
         pointer-events: none;
