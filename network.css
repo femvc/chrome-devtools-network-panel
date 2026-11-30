@@ -476,53 +476,21 @@
       }
 
       .request-url-copy {
-        flex: none;
-        width: 20px;
-        height: 15px;
+        line-height: 10px;
+        padding-bottom: 3px;
         display: inline-block;
-        place-items: center;
-        padding: 0;
-        border: 0;
-        border-radius: 4px;
-        background: transparent;
+        border-radius: 10px;
+        background: #ffddba94;
         color: var(--muted);
         cursor: pointer;
-        position: relative;
+        border: 1px solid #ffd2ad59;
+        opacity: 0;
       }
 
       .request-url-copy:hover {
         color: #f9b479;
       }
-
-      .request-url-copy svg {
-        width: 14px;
-        height: 14px;
-      }
-
-      .request-url-copy::after {
-        content: attr(data-tooltip);
-        position: absolute;
-        top: 50%;
-        left: calc(100% + 6px);
-        transform: translateY(-50%);
-        z-index: 5;
-        padding: 5px 8px;
-        border: 1px solid var(--line);
-        border-radius: 4px;
-        background: #fffaf7;
-        color: var(--text);
-        box-shadow: 0 2px 6px rgb(33 26 20 / 14%);
-        font-size: 11px;
-        font-weight: 500;
-        line-height: 1.2;
-        white-space: nowrap;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.15s ease;
-      }
-
-      .request-url-copy:hover::after,
-      .request-url-copy:focus-visible::after {
+      .request-url-display:hover .request-url-copy {
         opacity: 1;
       }
 
