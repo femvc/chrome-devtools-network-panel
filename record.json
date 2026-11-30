@@ -1,0 +1,155 @@
+{
+    "_resourceType": "xhr",
+    "connection": "443",
+    "request": {
+        "method": "POST",
+        "url": "https://antword.com/ue_api/internal/user_login",
+        "headers": [
+            {
+                "name": ":authority",
+                "value": "antword.com"
+            },
+            {
+                "name": ":method",
+                "value": "POST"
+            },
+            {
+                "name": ":path",
+                "value": "/ue_api/internal/user_login"
+            },
+            {
+                "name": ":scheme",
+                "value": "https"
+            },
+            {
+                "name": "accept",
+                "value": "*/*"
+            },
+            {
+                "name": "accept-encoding",
+                "value": "gzip, deflate, br, zstd"
+            },
+            {
+                "name": "accept-language",
+                "value": "zh-CN,zh;q=0.9,en-US;q=0.8,en-GB;q=0.7,en;q=0.6"
+            },
+            {
+                "name": "cache-control",
+                "value": "no-cache"
+            },
+            {
+                "name": "content-length",
+                "value": "88"
+            },
+            {
+                "name": "content-type",
+                "value": "application/json"
+            },
+            {
+                "name": "origin",
+                "value": "https://antword.com"
+            },
+            {
+                "name": "pragma",
+                "value": "no-cache"
+            },
+            {
+                "name": "priority",
+                "value": "u=1, i"
+            },
+            {
+                "name": "referer",
+                "value": "https://antword.com/signin?fr=%2Fquery"
+            },
+            {
+                "name": "sec-ch-ua",
+                "value": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""
+            },
+            {
+                "name": "sec-ch-ua-mobile",
+                "value": "?0"
+            },
+            {
+                "name": "sec-ch-ua-platform",
+                "value": "\"macOS\""
+            },
+            {
+                "name": "sec-fetch-dest",
+                "value": "empty"
+            },
+            {
+                "name": "sec-fetch-mode",
+                "value": "cors"
+            },
+            {
+                "name": "sec-fetch-site",
+                "value": "same-origin"
+            },
+            {
+                "name": "user-agent",
+                "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            }
+        ],
+        "queryString": [],
+        "cookies": [],
+        "bodySize": 88,
+        "postData": {
+            "mimeType": "application/json",
+            "text": "{\"username\":\"111111111\",\"password\":\"bbb8aae57c104cda40c93843ad5e6db8\",\"randcode\":\"1111\"}"
+        }
+    },
+    "response": {
+        "status": 200,
+        "statusText": "",
+        "headers": [
+            {
+                "name": "access-control-allow-headers",
+                "value": "Content-Type, X-Requested-With"
+            },
+            {
+                "name": "access-control-allow-methods",
+                "value": "GET, POST, OPTIONS"
+            },
+            {
+                "name": "access-control-allow-origin",
+                "value": "*"
+            },
+            {
+                "name": "content-length",
+                "value": "170"
+            },
+            {
+                "name": "content-type",
+                "value": "application/json; charset=utf-8"
+            },
+            {
+                "name": "date",
+                "value": "Sun, 29 Nov 2026 16:11:16 GMT"
+            },
+            {
+                "name": "etag",
+                "value": "W/\"aa-lfiXXx7LqGDZ6eO41q44HWjnA44\""
+            },
+            {
+                "name": "server",
+                "value": "nginx/1.20.1"
+            },
+            {
+                "name": "x-powered-by",
+                "value": "Express"
+            }
+        ],
+        "cookies": [],
+        "content": {
+            "size": 170,
+            "mimeType": "application/json",
+            "text": "{\"username\":\"111111111\",\"password\":\"bbb8aae57c104cda40c93843ad5e6db8\",\"randcode\":\"1111\"}"
+        },
+        "redirectURL": "",
+        "bodySize": -1,
+        "_transferSize": 413,
+        "_error": null
+    },
+    "startedDateTime": "2026-11-29T16:11:16.513Z",
+    "request_id": "test-record-001"
+}
