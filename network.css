@@ -484,13 +484,10 @@
         color: var(--muted);
         cursor: pointer;
         border: 1px solid #ffd2ad59;
-        opacity: 0;
+        opacity: 0.8;
       }
 
       .request-url-copy:hover {
-        color: #f9b479;
-      }
-      .request-url-display:hover .request-url-copy {
         opacity: 1;
       }
 

@@ -371,7 +371,6 @@
             ? `${response.status}${response.statusText ? ` ${response.statusText}` : ''}`
             : request.status
           const general = `<div class="info-grid">
-            <div class="key">Request URL</div><div>${this.escapeHtml(url)}</div>
             <div class="key">Request Method</div><div>${this.escapeHtml(rawRequest.method || '—')}</div>
             <div class="key">Status Code</div><div>${this.escapeHtml(status)}</div>
             <div class="key">Resource Type</div><div>${this.escapeHtml(request.type || '—')}</div>
