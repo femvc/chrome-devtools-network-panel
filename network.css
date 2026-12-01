@@ -370,6 +370,16 @@
       tbody tr.selected td {
         border-color: #feb968;
       }
+      .date-cell {
+        padding-left: 0px;
+        padding-right: 0px;
+        text-align: center;
+      }
+      .time-cell {
+        padding-left: 3px;
+        padding-right: 0px;
+        text-align: center;
+      }
 
       .name-cell {
         display: flex;

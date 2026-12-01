@@ -17,8 +17,8 @@
         <input id="projectId" name="pid" type="text" placeholder="Project ID" autocomplete="off" value="gopick.cc" required />
         <button class="project-submit" type="submit">Submit</button>
         <label class="auto-flush"><input id="autoFlush" type="checkbox" /> <span id="autoFlushLabel">Auto Flush</span></label>
-        <label class="table-column-toggle"><input id="showDateColumn" type="checkbox" checked /> 日期</label>
-        <label class="table-column-toggle"><input id="showTimeColumn" type="checkbox" checked /> 时间</label>
+        <label class="table-column-toggle"><input id="showDateColumn" type="checkbox" checked /> Date</label>
+        <label class="table-column-toggle"><input id="showTimeColumn" type="checkbox" checked /> Time</label>
         <span class="project-status" id="projectStatus" role="status" aria-live="polite"></span>
       </form>
       <div class="filter-toolbar-row">
@@ -52,8 +52,8 @@
           <div class="table-scroll" id="requestList" tabindex="0" aria-label="Request list. Use the up and down arrow keys to navigate.">
             <table id="requestTable">
               <colgroup>
-                <col class="date-column" style="width: 96px" />
-                <col class="time-column" style="width: 82px" />
+                <col class="date-column" style="width: 43px" />
+                <col class="time-column" style="width: 63px" />
                 <col class="url-column" />
                 <col style="width: 76px" />
                 <col style="width: 78px" />
@@ -589,6 +589,7 @@
           this.requestVersion = 0
           this.seenRequestIds = new Set()
           this.restoreProjectId()
+          this.restoreColumnVisibility()
           this.table = new RequestTable({
             requests,
             onSelect: (index) => this.selectRequest(index),
@@ -660,6 +661,23 @@
             showDate: this.showDateColumnInput.checked,
             showTime: this.showTimeColumnInput.checked,
           })
+          try {
+            localStorage.setItem('network-show-date-column', String(this.showDateColumnInput.checked))
+            localStorage.setItem('network-show-time-column', String(this.showTimeColumnInput.checked))
+          } catch (error) {
+            // Column visibility still works for this session when storage is unavailable.
+          }
+        }
+
+        restoreColumnVisibility() {
+          try {
+            const showDate = localStorage.getItem('network-show-date-column')
+            const showTime = localStorage.getItem('network-show-time-column')
+            if (showDate !== null) this.showDateColumnInput.checked = showDate === 'true'
+            if (showTime !== null) this.showTimeColumnInput.checked = showTime === 'true'
+          } catch (error) {
+            // Keep the default checked columns when storage is unavailable.
+          }
         }
 
         async postJson(endpoint, payload) {
@@ -753,7 +771,7 @@
           const startedAt = timestamp === null ? null : new Date(timestamp)
           const pad = (value) => String(value).padStart(2, '0')
           const startedDate = startedAt
-            ? `${startedAt.getFullYear()}-${pad(startedAt.getMonth() + 1)}-${pad(startedAt.getDate())}`
+            ? `${pad(startedAt.getMonth() + 1)}-${pad(startedAt.getDate())}`
             : '—'
           const startedTime = startedAt
             ? `${pad(startedAt.getHours())}:${pad(startedAt.getMinutes())}:${pad(startedAt.getSeconds())}`
